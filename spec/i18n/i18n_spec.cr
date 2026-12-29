@@ -67,8 +67,8 @@ describe GenAgent::I18n do
       GenAgent::I18n.resolve_locale("fr", {"LANG" => "en_US"}).should eq("en")
     end
 
-    it "reads H2CODE_LANG env" do
-      env = {"H2CODE_LANG" => "ru"}
+    it "reads the brand-scoped LANG env" do
+      env = {GenAgent::Brand.env_key("LANG") => "ru"}
       GenAgent::I18n.resolve_locale(nil, env).should eq("ru")
     end
 

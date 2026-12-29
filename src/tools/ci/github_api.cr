@@ -1,3 +1,4 @@
+require "../../brand"
 module GenAgent
   module Tools
     module Ci
@@ -56,7 +57,7 @@ module GenAgent
           headers = HTTP::Headers{
             "Accept"               => "application/vnd.github+json",
             "X-GitHub-Api-Version" => "2022-11-28",
-            "User-Agent"           => "h2code",
+            "User-Agent"           => Brand.slug,
           }
           headers["Authorization"] = "Bearer #{token}" if token && !token.empty?
           headers

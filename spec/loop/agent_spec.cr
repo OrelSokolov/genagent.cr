@@ -89,7 +89,7 @@ end
 # tool batch, result assembly, and termination all execute against real tools.
 describe GenAgent::Loop::Agent do
   it "runs a multi-step turn with parallel tool calls on the mock provider" do
-    work_dir = File.join(Dir.tempdir, "h2code-mock-#{Random::Secure.hex(8)}")
+    work_dir = File.join(Dir.tempdir, "genagent-mock-#{Random::Secure.hex(8)}")
     Dir.mkdir_p(work_dir)
 
     begin
@@ -595,7 +595,7 @@ describe GenAgent::Loop::Agent do
         stop_reason: "tool_use",
       ),
     ])
-    work_dir = File.join(Dir.tempdir, "h2code-cancel-#{Random::Secure.hex(8)}")
+    work_dir = File.join(Dir.tempdir, "genagent-cancel-#{Random::Secure.hex(8)}")
     Dir.mkdir_p(work_dir)
     begin
       memory = GenAgent::Context::Memory.new
@@ -702,7 +702,7 @@ describe GenAgent::Loop::Agent do
   # the plan-mode service lifecycle — the piece that was missing before this
   # change (EnterPlanMode/ExitPlanMode existed but were dead code).
   it "enforces plan mode: Write is blocked and a reminder is injected" do
-    dir = File.join(Dir.tempdir, "h2code-plan-flow-#{Random::Secure.hex(8)}")
+    dir = File.join(Dir.tempdir, "genagent-plan-flow-#{Random::Secure.hex(8)}")
     Dir.mkdir_p(dir)
     plan_path = File.join(dir, "plan.md")
 
@@ -719,7 +719,7 @@ describe GenAgent::Loop::Agent do
       # Step 2: attempt a Write (should be blocked by the guard).
       GenAgent::LLM::MockStep.new(
         parts: [GenAgent::LLM::ToolCallPart.new(
-          "c2", GenAgent::Tools::Names::WRITE, %({"path":"/tmp/h2code-plan-block.txt","content":"x"})
+          "c2", GenAgent::Tools::Names::WRITE, %({"path":"/tmp/genagent-plan-block.txt","content":"x"})
         )] of GenAgent::LLM::MessagePart,
         stop_reason: "tool_use",
       ),
@@ -780,7 +780,7 @@ describe GenAgent::Loop::Agent do
       (exit_result || raise "exit_result should not be nil").includes?("auto-approved").should be_true
 
       # The forbidden file was never created.
-      File.exists?("/tmp/h2code-plan-block.txt").should be_false
+      File.exists?("/tmp/genagent-plan-block.txt").should be_false
 
       # Plan-mode reminder was injected into the messages sent to the LLM on at
       # least one step while plan mode was active.
@@ -793,7 +793,7 @@ describe GenAgent::Loop::Agent do
       GenAgent::Tools::PlanMode.plan_service = nil
       GenAgent::Tools::PlanMode.permission_mode = nil
       FileUtils.rm_rf(dir)
-      File.delete("/tmp/h2code-plan-block.txt") rescue nil
+      File.delete("/tmp/genagent-plan-block.txt") rescue nil
     end
   end
 

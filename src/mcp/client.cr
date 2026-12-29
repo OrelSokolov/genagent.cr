@@ -1,4 +1,5 @@
 require "json"
+require "../brand"
 require "../version"
 require "./jsonrpc"
 require "./transport"
@@ -33,7 +34,7 @@ module GenAgent
 
       # Perform the `initialize` request and the `notifications/initialized`
       # back-channel. Must be called once before `list_tools` / `call_tool`.
-      def connect(client_name : String = "h2code", client_version : String = GenAgent::VERSION,
+      def connect(client_name : String = Brand.slug, client_version : String = GenAgent::VERSION,
                   timeout : Time::Span = 30.seconds) : Nil
         params = JSON::Any.new({
           "protocolVersion" => JSON::Any.new(PROTOCOL_VERSION),

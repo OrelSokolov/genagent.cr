@@ -42,7 +42,7 @@ module GenAgent
       # Session store of the active session — read for the
       # one-MR-per-session guard, written when an MR is created, and the
       # `session.merge_request` wire event is appended. Assigned at wiring
-      # time (TUI/headless in h2code.run, ACP in Acp::Server). The TUI's
+      # time (TUI/headless in the host entry point, ACP in Acp::Server). The TUI's
       # session switches adopt in place, so the reference stays valid
       # across /new, /resume and /fork.
       class_property store : GenAgent::Session::Store? = nil

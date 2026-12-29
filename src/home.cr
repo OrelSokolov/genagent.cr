@@ -4,8 +4,10 @@ module GenAgent
   # Single resolution point for the per-user agent data directory — the place
   # config.json, ci.json, sessions, exceptions and caches live.
   #
-  # The product name, env var and directory are host-defined via `configure`:
-  # H2Code sets `H2CODE_HOME` / `.h2code`, a headless daemon sets its own.
+  # The env var and directory are host-defined via `configure`. Usually this
+  # is done by `Brand.configure(name)` from the product name (a host passing
+  # "H2Code" gets `H2CODE_HOME` / `.h2code`); a product whose data directory
+  # deliberately differs from its name calls `configure` again to override.
   # Shard defaults are `GENAGENT_HOME` / `.genagent`.
   #
   # Resolution order:

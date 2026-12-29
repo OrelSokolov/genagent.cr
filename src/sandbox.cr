@@ -2,7 +2,7 @@ module GenAgent
   # Tool-level write confinement for `/fork` sandbox sessions.
   #
   # A fork session runs inside a standalone clone parked under
-  # `~/.h2code/worktree/...`; the whole point of the sandbox is that
+  # `~/.<dir>/worktree/...`; the whole point of the sandbox is that
   # NOTHING in the original repository changes until `/merge`. Before
   # this guard the file tools happily accepted absolute paths into the
   # original repo (PathAccess allows absolute writes outside the
@@ -33,13 +33,13 @@ module GenAgent
   # Two sibling guards apply to EVERY session, fork or not, and are never
   # lifted (not even during `/merge`):
   #
-  #   * the h2code session store (`~/.h2code/sessions/**`) is private
+  #   * the session store (`~/.<dir>/sessions/**`) is private
   #     session data — other sessions' dirs are never writable by tools.
   #     The session's OWN dir is writable (plan-mode plan files live under
   #     `<session>/agents/**/plans/*.md` and are written with the regular
   #     Write/Edit tools); tool plumbing like background-task logs bypasses
   #     the tool gate and keeps working;
-  #   * other sessions' sandboxes under `~/.h2code/worktree/**` are
+  #   * other sessions' sandboxes under `~/.<dir>/worktree/**` are
   #     off-limits — only the session's own work tree is writable.
   #
   # The single seam that lifts ALL of the above (fork guard included) is
@@ -61,7 +61,7 @@ module GenAgent
       ENV.has_key?("NO_SANDBOX")
     end
 
-    # This session's own directory under `~/.h2code/sessions/**` — the one
+    # This session's own directory under `~/.<dir>/sessions/**` — the one
     # carve-out from the session-store write block (plan files are written
     # there with the regular Write/Edit tools). Set by the runtime wiring
     # when the session store is created/resumed; nil exempts nothing.
@@ -258,12 +258,12 @@ module GenAgent
     # helpers
     # ------------------------------------------------------------------
 
-    # The h2code session store root (`~/.h2code/sessions`).
+    # The session store root (`~/.<dir>/sessions`).
     private def self.sessions_root(home : String) : String
       File.join(File.expand_path(home), Home.dir_name, "sessions")
     end
 
-    # The fork-sandbox root (`~/.h2code/worktree`).
+    # The fork-sandbox root (`~/.<dir>/worktree`).
     private def self.worktree_root(home : String) : String
       File.expand_path(Worktree.root(home))
     end

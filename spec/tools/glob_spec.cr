@@ -3,7 +3,7 @@ require "../spec_helper"
 # Helpers shared across examples — each test gets a fresh temp dir so
 # gitignore / mtime state never leaks between examples.
 def glob_fresh_dir(name : String) : String
-  path = File.join(Dir.tempdir, "h2code-glob-spec-#{name}-#{Random::Secure.hex(4)}")
+  path = File.join(Dir.tempdir, "genagent-glob-spec-#{name}-#{Random::Secure.hex(4)}")
   Dir.mkdir_p(path)
   path
 end
@@ -39,7 +39,7 @@ describe GenAgent::Tools::Glob do
 
   it "returns error for non-existent directory" do
     glob = GenAgent::Tools::Glob.new("/tmp")
-    result = glob.execute(JSON.parse(%({"pattern": "*.xyz", "path": "/nonexistent-h2code-glob-spec"})))
+    result = glob.execute(JSON.parse(%({"pattern": "*.xyz", "path": "/nonexistent-genagent-glob-spec"})))
     result.is_error?.should be_true
     result.content.should contain("does not exist")
   end

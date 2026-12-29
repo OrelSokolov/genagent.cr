@@ -1,3 +1,4 @@
+require "../brand"
 require "../context/memory"
 require "./tool"
 module GenAgent
@@ -14,9 +15,13 @@ module GenAgent
     class Skill < Tool
       MAX_SKILL_QUERY_DEPTH = 3
 
-      DESCRIPTION = <<-TEXT
-        Invoke a registered skill from the current skill listing. BLOCKING REQUIREMENT: when a skill from the listing matches the user's request, you MUST call this tool (not free-form text). Do not re-invoke a skill to repeat work already done: if a `<h2code-skill-loaded>` block for it with the same `args` is already present in the conversation, follow those instructions directly instead of calling the tool again. Do call the tool again when you need the skill with different arguments — the loaded block was expanded with the earlier `args` and will not reflect new inputs.
-      TEXT
+      # XML tag wrapping a loaded skill's instructions in the injected
+      # block — `<slug>-skill-loaded`, slug being the host product name in
+      # identifier form (`Brand.slug`). The tool description and the
+      # injected block must agree on it.
+      def self.loaded_tag : String
+        "#{Brand.slug}-skill-loaded"
+      end
 
       # Глобальный инжекченный каталог skill'ов. nil → тул возвращает ошибку.
       @@catalog : SkillCatalog?
@@ -57,8 +62,11 @@ module GenAgent
         Names::SKILL
       end
 
+      # Built at call time so the tag name follows the host's brand.
       def description : String
-        DESCRIPTION
+        <<-TEXT
+          Invoke a registered skill from the current skill listing. BLOCKING REQUIREMENT: when a skill from the listing matches the user's request, you MUST call this tool (not free-form text). Do not re-invoke a skill to repeat work already done: if a `<#{Skill.loaded_tag}>` block for it with the same `args` is already present in the conversation, follow those instructions directly instead of calling the tool again. Do call the tool again when you need the skill with different arguments — the loaded block was expanded with the earlier `args` and will not reflect new inputs.
+        TEXT
       end
 
       def parameters : JSON::Any
@@ -154,9 +162,9 @@ module GenAgent
 
         String.build do |io|
           io << "Skill tool loaded instructions for this request. Follow them.\n"
-          io << "<h2code-skill-loaded#{attrs}>\n"
+          io << "<#{Skill.loaded_tag}#{attrs}>\n"
           io << skill_content
-          io << "\n</h2code-skill-loaded>"
+          io << "\n</#{Skill.loaded_tag}>"
         end
       end
 
@@ -268,22 +276,26 @@ module GenAgent
         tokens = tokenize_args(raw_args)
         replaced_argument_placeholder = false
 
+        # Brand-scoped placeholders a skill body may use — `${<PREFIX>_...}`
+        # with the host's env prefix, e.g. `${H2CODE_SKILL_DIR}` for the
+        # H2Code host.
+        skill_dir_ph = "${#{Brand.env_prefix}_SKILL_DIR}"
+        session_id_ph = "${#{Brand.env_prefix}_SESSION_ID}"
+
         out = String.build do |io|
           i = 0
           while i < body.size
             c = body[i]
 
-            # ${H2CODE_SKILL_DIR}
-            if body[i, 19]? == "${H2CODE_SKILL_DIR}"
+            if body[i, skill_dir_ph.size]? == skill_dir_ph
               io << (skill_dir || "")
-              i += 19
+              i += skill_dir_ph.size
               next
             end
 
-            # ${H2CODE_SESSION_ID}
-            if body[i, 20]? == "${H2CODE_SESSION_ID}"
+            if body[i, session_id_ph.size]? == session_id_ph
               io << (session_id || "")
-              i += 20
+              i += session_id_ph.size
               next
             end
 
@@ -608,7 +620,7 @@ module GenAgent
     end
 
     # SKILL.md parser: frontmatter (simple YAML) + body. Mirrors TS `parser.ts`
-    # for the subset of fields h2code uses (name, description, type, when-to-use,
+    # for the subset of fields the host uses (name, description, type, when-to-use,
     # arguments, disable-model-invocation).
     module Parser
       FENCE = "---"

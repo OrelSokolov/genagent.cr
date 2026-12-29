@@ -13,7 +13,7 @@ module GenAgent
       property title : String = ""
       property cwd : String = ""
       # Fork sandbox (`/fork`) this session lives in — the worktree path
-      # under `~/.h2code/worktree/...`. Empty for plain checkout sessions:
+      # under `~/.<dir>/worktree/...`. Empty for plain checkout sessions:
       # resume must not switch work dirs. Set when the session enters a
       # sandbox, cleared when `/merge` folds it back.
       property sandbox_folder : String = ""
@@ -79,7 +79,7 @@ module GenAgent
     # and CLI drive this directly. Scans both the v2 workspace-aware layout
     # (`<sessions>/<workspace_id>/<session>/{wire.jsonl,state.json}`) and
     # the legacy flat layout (`<sessions>/<session>/{wire.jsonl,meta.json}`)
-    # so sessions created by older h2code.cr builds stay resumable.
+    # so sessions created by older host builds stay resumable.
     #
     # Ref: plans/PLAN.md "Session Persistence" + "Local session management".
     class Index
@@ -88,7 +88,7 @@ module GenAgent
       def initialize(@home : String = HomePort.home)
       end
 
-      # The sessions root: `<home>/.h2code/sessions`.
+      # The sessions root: `<home>/.<dir>/sessions`.
       def sessions_root : String
         File.join(@home, Home.dir_name, "sessions")
       end

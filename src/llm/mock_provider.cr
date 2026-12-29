@@ -26,7 +26,7 @@ module GenAgent
     # the agent's run_turn / parallel tool batch / termination all execute
     # against real tool calls — with no network or API key.
     #
-    # Select it at runtime via `H2CODE_PROVIDER=mock` or `[provider] default =
+    # Select it at runtime via `GENAGENT_PROVIDER=mock` or `[provider] default =
     # "mock"` to exercise the loop without burning tokens.
     class MockProvider < Provider
       DEFAULT_MODEL = "mock"
@@ -58,7 +58,7 @@ module GenAgent
 
       # Thinking-only demo: ~5 s of streamed reasoning (10 ThinkParts × 500 ms),
       # then a short text answer. Use with:
-      #   H2CODE_PROVIDER=mock H2CODE_MOCK_SCRIPT=thinking
+      #   GENAGENT_PROVIDER=mock GENAGENT_MOCK_SCRIPT=thinking
       THINKING_DEMO_SCRIPT = [
         MockStep.new(
           parts: [
@@ -82,7 +82,7 @@ module GenAgent
 
       # Thinking + tools demo: ~3 s of reasoning, then a Glob tool call, then
       # a final text answer. Tests the thinking → tool-call transition.
-      #   H2CODE_PROVIDER=mock H2CODE_MOCK_SCRIPT=thinking-tools
+      #   GENAGENT_PROVIDER=mock GENAGENT_MOCK_SCRIPT=thinking-tools
       THINKING_TOOLS_DEMO_SCRIPT = [
         MockStep.new(
           parts: [
@@ -107,7 +107,7 @@ module GenAgent
       # Markdown rendering demo: streams a reply that exercises the TUI's
       # markdown renderer — headings, emphasis, inline code, lists, a fenced
       # code block, a table, a blockquote and a horizontal rule. Use with:
-      #   H2CODE_PROVIDER=mock H2CODE_MOCK_SCRIPT=markdown
+      #   GENAGENT_PROVIDER=mock GENAGENT_MOCK_SCRIPT=markdown
       # Long (~200-line) streamed preamble so the TUI exercises scrolling and
       # incremental render over a large reply, before the markdown showcase.
       # Each line carries a `Line N of T:` prefix and an alternating `----`/`+`
@@ -158,7 +158,7 @@ module GenAgent
             TextPart.new("[1, 2, 3].each do | n |\n  puts n\nend\n"),
             TextPart.new("```\n\n"),
             TextPart.new("## Table\n\n"),
-            TextPart.new("| File | Purpose |\n| --- | --- |\n| `src/h2code.cr` | Entry point |\n| `src/llm/` | Provider layer |\n| `src/tui/` | Terminal UI |\n| `src/tui/markdown.cr` | Markdown renderer with ANSI-aware wrapping, cell overflow, and inline code styling — handles tables, lists, blockquotes, code fences, horizontal rules, headings, bold, italic, strikethrough, links, task lists, nested structures, wide characters, emoji width measurement, and proportional column shrinking when content exceeds terminal width |\n\n"),
+            TextPart.new("| File | Purpose |\n| --- | --- |\n| `src/main.cr` | Entry point |\n| `src/llm/` | Provider layer |\n| `src/tui/` | Terminal UI |\n| `src/tui/markdown.cr` | Markdown renderer with ANSI-aware wrapping, cell overflow, and inline code styling — handles tables, lists, blockquotes, code fences, horizontal rules, headings, bold, italic, strikethrough, links, task lists, nested structures, wide characters, emoji width measurement, and proportional column shrinking when content exceeds terminal width |\n\n"),
             TextPart.new("> Markdown renders cleanly in the terminal.\n\n"),
             TextPart.new("---\n\n"),
             TextPart.new("That covers every block the renderer supports."),
@@ -175,7 +175,7 @@ module GenAgent
       # extra blank line; when the next token arrives it is re-absorbed into the
       # list item and the blank line disappears. This makes the Active zone
       # shrink/grow on every list item and drives SyncBugsCount up.
-      # Use with: H2CODE_PROVIDER=mock H2CODE_MOCK_SCRIPT=markdown_tokens
+      # Use with: GENAGENT_PROVIDER=mock GENAGENT_MOCK_SCRIPT=markdown_tokens
       MARKDOWN_TOKENS_DEMO_SCRIPT = [
         MockStep.new(
           parts: [
@@ -217,7 +217,7 @@ module GenAgent
       # Sudo terminal-exec demo: a Bash call with `sudo` that triggers the
       # alt-screen terminal path (real /dev/tty for password entry), then a
       # final text answer. Requires `bin/mocksudo` on PATH or a real sudo.
-      #   H2CODE_PROVIDER=mock H2CODE_MOCK_SCRIPT=sudo
+      #   GENAGENT_PROVIDER=mock GENAGENT_MOCK_SCRIPT=sudo
       SUDO_DEMO_SCRIPT = [
         MockStep.new(
           parts: [
@@ -238,7 +238,7 @@ module GenAgent
       # item is `done`, the TUI freezes it as a `todo_snapshot` message (migrates
       # into the append-only log) and clears the tool so a fresh list can start.
       # The 1 s delays make the active-zone → log-zone transition visible.
-      #   H2CODE_PROVIDER=mock H2CODE_MOCK_SCRIPT=todos
+      #   GENAGENT_PROVIDER=mock GENAGENT_MOCK_SCRIPT=todos
       TODOS_DEMO_SCRIPT = [
         MockStep.new(
           parts: [ToolCallPart.new("m_todo_1", Tools::Names::TODO_LIST, %({"todos":[{"title":"Analyze codebase","status":"in_progress"},{"title":"Write the fix","status":"pending"},{"title":"Run the test suite","status":"pending"}]}))] of MessagePart,
@@ -273,7 +273,7 @@ module GenAgent
       # `__PLAN_FILE__`, which `MockProvider#chat` substitutes at runtime with
       # the real plan path from `PlanMode.plan_service` (only known after
       # EnterPlanMode executes). Use with:
-      #   H2CODE_PROVIDER=mock H2CODE_MOCK_SCRIPT=plan
+      #   GENAGENT_PROVIDER=mock GENAGENT_MOCK_SCRIPT=plan
       PLAN_SENTINEL = "__PLAN_FILE__"
 
       def self.build_plan_content : String
@@ -333,7 +333,7 @@ module GenAgent
             b << "#{si + 1}.#{i + 1}. #{s}\n"
             b << "   - Rationale: keep the change minimal and match surrounding style.\n"
             b << "   - Risk: low; isolated to the dialog and its App wiring.\n"
-            b << "   - Verification: `crystal build src/h2code.cr` succeeds.\n"
+            b << "   - Verification: `crystal build src/main.cr` succeeds.\n"
           end
           b << "\n"
         end
@@ -390,12 +390,12 @@ module GenAgent
       # Image delivery demo: reads an image via ReadMediaFile, then answers.
       # Exercises the multi-part tool result path — the image travels to the
       # provider as a native image_url content part, not inline base64 text.
-      # The file defaults to logo.png; set H2CODE_MOCK_IMAGE to another path
+      # The file defaults to logo.png; set GENAGENT_MOCK_IMAGE to another path
       # (the rake mock:image task generates a text-rendering PNG via
       # ImageMagick so the demo is self-verifying). Use with:
-      #   H2CODE_PROVIDER=mock H2CODE_MOCK_SCRIPT=image
+      #   GENAGENT_PROVIDER=mock GENAGENT_MOCK_SCRIPT=image
       def self.image_demo_script : Array(MockStep)
-        img_path = ENV["H2CODE_MOCK_IMAGE"]? || "logo.png"
+        img_path = Brand.env("MOCK_IMAGE") || "logo.png"
         [
           MockStep.new(
             parts: [ToolCallPart.new("m_img_1", Tools::Names::READ_MEDIA_FILE, %({"path":"#{img_path}"}))] of MessagePart,
@@ -415,10 +415,10 @@ module GenAgent
       @step : Int32 = 0
 
       # Clipboard paste demo: the user pastes an image with Ctrl+V (the
-      # clipboard is pointed at a file via H2CODE_CLIPBOARD_FILE, so the demo
+      # clipboard is pointed at a file via the host `<PREFIX>_CLIPBOARD_FILE` env var, so the demo
       # is deterministic), the placeholder lands in the editor, and this
       # single-step script answers as if the image content part was received.
-      #   H2CODE_PROVIDER=mock H2CODE_MOCK_SCRIPT=imagepaste
+      #   GENAGENT_PROVIDER=mock GENAGENT_MOCK_SCRIPT=imagepaste
       IMAGEPASTE_DEMO_SCRIPT = [
         MockStep.new(
           parts: [TextPart.new("I can see the pasted image — it arrived as a native image_url content part in your message, no tool call needed. What would you like me to do with it?")] of MessagePart,
@@ -431,7 +431,7 @@ module GenAgent
       end
 
       # Select a named demo script by the value configured in
-      # `Config#mock_script` (originally the H2CODE_MOCK_SCRIPT env var, now
+      # `Config#mock_script` (originally the GENAGENT_MOCK_SCRIPT env var, now
       # surfaced through Config). Returns nil when unset or unknown.
       def self.script_for(name : String?) : Array(MockStep)?
         case name

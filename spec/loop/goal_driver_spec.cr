@@ -6,7 +6,7 @@ require "file_utils"
 # Uses the offline MockProvider so no network or API key is needed.
 describe GenAgent::Loop::Agent do
   it "drives continuation turns until the model marks the goal complete" do
-    work_dir = File.join(Dir.tempdir, "h2code-goal-#{Random::Secure.hex(8)}")
+    work_dir = File.join(Dir.tempdir, "genagent-goal-#{Random::Secure.hex(8)}")
     Dir.mkdir_p(work_dir)
 
     begin
@@ -74,7 +74,7 @@ describe GenAgent::Loop::Agent do
   end
 
   it "blocks the goal when a turn budget is reached" do
-    work_dir = File.join(Dir.tempdir, "h2code-goal-budget-#{Random::Secure.hex(8)}")
+    work_dir = File.join(Dir.tempdir, "genagent-goal-budget-#{Random::Secure.hex(8)}")
     Dir.mkdir_p(work_dir)
 
     begin

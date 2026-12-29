@@ -1,7 +1,7 @@
 require "json"
 # Pull in the tool-name constants so any file that loads `Tool` (directly
 # or via the centralized require chain) can reference `Names::*` without a
-# separate require. Idempotent with the explicit require in h2code.cr.
+# separate require. Idempotent with the explicit require in the host entry point.
 require "./names"
 # Same for the shell port backing the Bash tool's SHELL_PORT constant.
 require "../shell_port"

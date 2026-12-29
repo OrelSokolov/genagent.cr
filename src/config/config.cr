@@ -1,4 +1,5 @@
 require "json"
+require "../brand"
 require "../home"
 require "../home_port"
 require "../hooks/engine"
@@ -34,14 +35,14 @@ module GenAgent
     end
 
     # Global cloud-sync settings (`sync` section of config.json) — the
-    # `/sync on` TUI command and `h2code sync` both flip `enabled`; the
-    # pairing code itself lives in `~/.h2code/remote/code` (see
+    # `/sync on` TUI command and `<slug> sync` both flip `enabled`; the
+    # pairing code itself lives in `~/.<dir>/remote/code` (see
     # src/remote/, plans/CloudSync.md in the hibechat repo).
     struct SyncConfig
       include JSON::Serializable
 
       property? enabled : Bool = false
-      # Relay the h2code-remote daemon connects to in cloud mode. Default is
+      # Relay the host's remote daemon connects to in cloud mode. Default is
       # the LAN address of this machine (resolved at read time) so the
       # pairing QR works from a phone — localhost would point the phone at
       # itself. Override explicitly via config.json when a public relay
@@ -55,10 +56,10 @@ module GenAgent
     end
 
     # Voice transcription settings (`transcription` section of config.json)
-    # — the TUI's Ctrl+R voice messages (and h2code-remote's inbound APK
+    # — the TUI's Ctrl+R voice messages (and the remote app's inbound APK
     # voice clips) are recorded/transcribed by the local h2voice server over
     # a Unix socket. The socket path keeps its literal `~` here; callers
-    # expand it at the use site. H2CODE_VOICE_SOCKET (and the server's own
+    # expand it at the use site. `<PREFIX>_VOICE_SOCKET` (and the server's own
     # H2VOICE_VOICE_SOCKET) override it.
     struct TranscriptionConfig
       include JSON::Serializable
@@ -487,7 +488,9 @@ module GenAgent
         if model = ENV["ZAI_CODING_PLAN_MODEL"]?
           config.zai_coding_plan_model = model
         end
-        if provider = ENV["H2CODE_PROVIDER"]?
+        # Brand-scoped env vars (`Brand.env`): H2CODE_* for the H2Code host,
+        # GENAGENT_* by default.
+        if provider = Brand.env("PROVIDER")
           config.provider_name = provider
         end
         if key = ENV["GITHUB_TOKEN"]? || ENV["GH_TOKEN"]?
@@ -499,19 +502,19 @@ module GenAgent
         if host = ENV["GITLAB_HOST"]?
           config.gitlab_endpoint = host.starts_with?("http") ? host : "https://#{host}"
         end
-        if lang = ENV["H2CODE_LANG"]?
+        if lang = Brand.env("LANG")
           config.language = lang
         end
-        # H2CODE_SOUND=1 forces sound notifications on at startup (for demos /
+        # <PREFIX>_SOUND=1 forces sound notifications on at startup (for demos /
         # testing) without editing config.json.
-        if ENV["H2CODE_SOUND"]? == "1"
+        if Brand.env("SOUND") == "1"
           config.notifications.sound_enabled = true
         end
         # Same env soroka-server reads — keeps both sides on one socket.
-        if sock = ENV["H2CODE_VOICE_SOCKET"]?
+        if sock = Brand.env("VOICE_SOCKET")
           config.transcription.socket = sock
         end
-        if vol = ENV["H2CODE_VOLUME"]?.try(&.to_i?)
+        if vol = Brand.env("VOLUME").try(&.to_i?)
           config.notifications.sound_volume = vol.clamp(0, 100)
         end
         if proxy = ENV["HTTP_PROXY"]? || ENV["HTTPS_PROXY"]? || ENV["ALL_PROXY"]?
@@ -519,14 +522,14 @@ module GenAgent
         end
 
         # --- Поведенческие флаги: единственная точка чтения из ENV ---
-        config.debug = ENV.has_key?("H2CODE_DEBUG")
-        config.cron_enabled = !ENV.has_key?("H2CODE_DISABLE_CRON")
-        config.cron_no_stale = ENV.has_key?("H2CODE_CRON_NO_STALE")
-        if v = ENV["H2CODE_SUBAGENT_TIMEOUT_MS"]?.try(&.to_i?)
+        config.debug = !Brand.env("DEBUG").nil?
+        config.cron_enabled = Brand.env("DISABLE_CRON").nil?
+        config.cron_no_stale = !Brand.env("CRON_NO_STALE").nil?
+        if v = Brand.env("SUBAGENT_TIMEOUT_MS").try(&.to_i?)
           config.subagent_timeout_ms = v if v >= 1
         end
-        config.experimental_flag = ENV["H2CODE_EXPERIMENTAL_FLAG"]?
-        config.mock_script = ENV["H2CODE_MOCK_SCRIPT"]?
+        config.experimental_flag = Brand.env("EXPERIMENTAL_FLAG")
+        config.mock_script = Brand.env("MOCK_SCRIPT")
         config.editor = ENV["EDITOR"]? || ENV["VISUAL"]?
         config.tmp_dir = ENV["TMPDIR"]?
         config.git_terminal_prompt = ENV["GIT_TERMINAL_PROMPT"]?

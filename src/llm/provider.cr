@@ -58,7 +58,7 @@ module GenAgent
         # OAuth refresh uses a plaintext POST and does not go through the
         # OpenAIChatProvider transport; proxy support here is intentionally
         # minimal. Users behind a corporate proxy should refresh tokens via
-        # `h2code --login` on a network path that does not require it, or set
+        # `<slug> --login` on a network path that does not require it, or set
         # the tokens manually.
         uri = URI.parse("#{oauth_host}/api/oauth/token")
         t = transport || HttpTransport::RealHttpTransport.new(->(u : URI) { HTTP::Client.new(u) })

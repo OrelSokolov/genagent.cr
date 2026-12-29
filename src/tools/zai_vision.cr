@@ -1,3 +1,4 @@
+require "../brand"
 require "./tool"
 require "./zai_vision_prompts"
 
@@ -136,7 +137,7 @@ module GenAgent
           headers = HTTP::Headers.new
           headers["Authorization"] = "Bearer #{@api_key}"
           headers["Content-Type"] = "application/json"
-          headers["X-Title"] = "h2code-zai-vision"
+          headers["X-Title"] = "#{Brand.slug}-zai-vision"
           headers["Accept-Language"] = "en-US,en"
 
           uri = URI.parse("#{@base_url}/chat/completions")
@@ -317,7 +318,7 @@ module GenAgent
         # ------------------------------------------------------------------
 
         # Global injected service. nil → tools answer with a clear error
-        # instead of being registered (see the wiring in h2code.cr / ACP).
+        # instead of being registered (see the wiring in the host entry point / ACP).
         @@service : Service?
 
         def self.service=(s : Service?) : Nil

@@ -1,3 +1,4 @@
+require "../brand"
 module GenAgent
   module Session
     # Raised when opening a session whose exclusive lock is held by another
@@ -12,7 +13,7 @@ module GenAgent
 
       def initialize(@session_dir : String, @holder_pid : Int32?)
         pid = @holder_pid ? " (pid #{@holder_pid})" : ""
-        super("Session is already open in another h2code process#{pid}: #{@session_dir}")
+        super("Session is already open in another #{Brand.slug} process#{pid}: #{@session_dir}")
       end
     end
 
@@ -59,7 +60,7 @@ module GenAgent
       end
 
       # Whether *session_dir*'s exclusive lock is currently held by a live
-      # process (the session is open in some h2code instance). Probed with a
+      # process (the session is open in some host instance). Probed with a
       # non-blocking flock on a separate handle: when the attempt fails the
       # kernel lock is taken. The probe lock is released immediately, so this
       # never blocks and never disturbs the holder. Sessions without a lock

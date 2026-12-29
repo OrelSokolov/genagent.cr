@@ -89,7 +89,7 @@ module GenAgent
         # lowers to a `lock xchg` LLVM intrinsic — no Crystal runtime
         # access, and unlike kernel32's `InterlockedExchange` (an MSVC
         # intrinsic with no import-lib symbol) nothing extra to link.
-        @@h2code_net_event = Atomic(Int32).new(0)
+        @@net_event = Atomic(Int32).new(0)
       {% end %}
 
       # 2.5s poll tick while parked: bounds the latency of Esc / editor
@@ -333,7 +333,7 @@ module GenAgent
         private def start_windows : Bool
           callback = ->(_interface_index : UInt32, _row : Void*, _context : Void*) do
             # Foreign thread: one atomic swap, no Crystal runtime access.
-            @@h2code_net_event.swap(1)
+            @@net_event.swap(1)
             nil
           end
           # 0 = AF_UNSPEC (all address families); NO_ERROR == 0.
@@ -341,7 +341,7 @@ module GenAgent
         end
 
         private def consume_flag_event? : Bool
-          @@h2code_net_event.swap(0) != 0
+          @@net_event.swap(0) != 0
         end
       {% else %}
         private def consume_flag_event? : Bool

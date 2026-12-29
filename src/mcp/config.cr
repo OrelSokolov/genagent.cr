@@ -109,17 +109,17 @@ module GenAgent
       end
     end
 
-    # Loader for the optional `~/.h2code/mcp.json` file and its project-local
-    # overrides (`<project-root>/.mcp.json`, `<cwd>/.h2code/mcp.json`). Sources
+    # Loader for the optional `~/.<dir>/mcp.json` file and its project-local
+    # overrides (`<project-root>/.mcp.json`, `<cwd>/.<dir>/mcp.json`). Sources
     # are merged by server name; later files override earlier ones.
     module ConfigLoader
       # Load from three mcp.json files — user-global, project-root, and
       # project-local — mirroring JS `loadMcpServers`. Later files override
       # earlier ones with the same name.
       def self.load(home_dir : String, cwd : String = Dir.current) : Array(McpServerConfig)
-        h2code_home = Home.path_for(home_dir)
+        agent_home = Home.path_for(home_dir)
 
-        user_json = read_mcp_json_file(File.join(h2code_home, "mcp.json"))
+        user_json = read_mcp_json_file(File.join(agent_home, "mcp.json"))
         project_root_json = read_mcp_json_file(project_root_mcp_json(cwd))
         project_json = read_mcp_json_file(File.join(cwd, Home.dir_name, "mcp.json"))
 

@@ -2,19 +2,19 @@ require "../spec_helper"
 require "file_utils"
 
 def temp_home : String
-  File.join(Dir.tempdir, "h2code-test-#{Random::Secure.hex(8)}")
+  File.join(Dir.tempdir, "genagent-test-#{Random::Secure.hex(8)}")
 end
 
 describe GenAgent::Session::Index do
   it ".workspace_id is stable for the same path" do
-    a = GenAgent::Session::Index.workspace_id("/home/oleg/h2code-code")
-    b = GenAgent::Session::Index.workspace_id("/home/oleg/h2code-code")
+    a = GenAgent::Session::Index.workspace_id("/home/oleg/genagent-code")
+    b = GenAgent::Session::Index.workspace_id("/home/oleg/genagent-code")
     a.should eq(b)
     a.size.should eq(12)
   end
 
   it ".workspace_id differs for different paths" do
-    a = GenAgent::Session::Index.workspace_id("/home/oleg/h2code-code")
+    a = GenAgent::Session::Index.workspace_id("/home/oleg/genagent-code")
     b = GenAgent::Session::Index.workspace_id("/home/oleg/other")
     a.should_not eq(b)
   end
@@ -322,13 +322,13 @@ describe GenAgent::Session::Index do
         File.write(File.join(d, "wire.jsonl"), %({"type":"turn.prompt","data":{"prompt":"x"}}))
       end
       lm = GenAgent::Session::StateMeta.new("d1" * 6)
-      lm.sandbox_folder = "/sandbox/h2code-abc123"
+      lm.sandbox_folder = "/sandbox/genagent-abc123"
       File.write(File.join(linked, "state.json"), lm.to_json)
       File.write(File.join(plain, "state.json"), GenAgent::Session::StateMeta.new("e2" * 6).to_json)
 
       entries = GenAgent::Session::Index.new(home).list
       entries.size.should eq(2)
-      entries.find(&.id.==("d1" * 6)).try(&.sandbox_folder).should eq("/sandbox/h2code-abc123")
+      entries.find(&.id.==("d1" * 6)).try(&.sandbox_folder).should eq("/sandbox/genagent-abc123")
       entries.find(&.id.==("e2" * 6)).try(&.sandbox_folder).should eq("")
     ensure
       FileUtils.rm_rf(home)
@@ -446,9 +446,9 @@ describe GenAgent::Session::Lifecycle do
 
       # Record the session↔sandbox link (as /fork does) and read it back.
       meta = store.read_state.not_nil!
-      meta.sandbox_folder = "/sandbox/h2code-abc123"
+      meta.sandbox_folder = "/sandbox/genagent-abc123"
       store.write_state(meta)
-      store.read_state.try(&.sandbox_folder).should eq("/sandbox/h2code-abc123")
+      store.read_state.try(&.sandbox_folder).should eq("/sandbox/genagent-abc123")
 
       # Clearing the link (/merge) round-trips as empty.
       meta = store.read_state.not_nil!
@@ -469,8 +469,8 @@ describe GenAgent::Session::Lifecycle do
     home = temp_home
     begin
       lc = GenAgent::Session::Lifecycle.new(home)
-      gone = File.join(home, "wt", "h2code-gone")
-      kept = File.join(home, "wt", "h2code-kept")
+      gone = File.join(home, "wt", "genagent-gone")
+      kept = File.join(home, "wt", "genagent-kept")
       FileUtils.mkdir_p(gone)
       FileUtils.mkdir_p(kept)
 

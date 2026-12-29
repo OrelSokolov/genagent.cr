@@ -1,3 +1,4 @@
+require "../brand"
 require "../llm/types"
 require "./tool"
 require "../mcp/tool_naming"
@@ -51,13 +52,14 @@ module GenAgent
     end
 
     # Experimental flag — mirrors JS `tool-select` (off by default). Enabled
-    # via H2CODE_EXPERIMENTAL_TOOL_SELECT=1/true or the master
-    # H2CODE_EXPERIMENTAL_FLAG switch. Read at startup.
+    # via `<PREFIX>_EXPERIMENTAL_TOOL_SELECT=1/true` or the master
+    # `<PREFIX>_EXPERIMENTAL_FLAG` switch (`Brand.env_prefix` is the
+    # prefix). Read at startup.
     def self.tool_select_enabled_from_env? : Bool
-      case ENV["H2CODE_EXPERIMENTAL_TOOL_SELECT"]?
+      case Brand.env("EXPERIMENTAL_TOOL_SELECT")
       when "1", "true", "yes" then return true
       end
-      case ENV["H2CODE_EXPERIMENTAL_FLAG"]?
+      case Brand.env("EXPERIMENTAL_FLAG")
       when "1", "true", "yes" then return true
       end
       false

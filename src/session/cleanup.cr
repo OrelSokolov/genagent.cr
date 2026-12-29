@@ -77,7 +77,7 @@ module GenAgent
       end
 
       # Voice message clips live here (written by the external voice stack):
-      # `<home>/.h2code/voice/<uuid>.webm|.bin` — flat, mtime carries the age.
+      # `<home>/.<dir>/voice/<uuid>.webm|.bin` — flat, mtime carries the age.
       def voice_root : String
         File.join(@home, Home.dir_name, "voice")
       end

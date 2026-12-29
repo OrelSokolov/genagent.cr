@@ -1,3 +1,4 @@
+require "../../brand"
 module GenAgent
   module Tools
     module Ci
@@ -39,7 +40,7 @@ module GenAgent
         def self.headers(token : String?) : HTTP::Headers
           headers = HTTP::Headers{
             "Accept"     => "application/json",
-            "User-Agent" => "h2code",
+            "User-Agent" => Brand.slug,
           }
           headers["Private-Token"] = token if token && !token.empty?
           headers

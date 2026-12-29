@@ -1,25 +1,27 @@
 require "file_utils"
+require "./brand"
 require "./home_port"
 
 module GenAgent
   # Isolated feature sandboxes for `/fork` + `/merge`.
   #
   # `/fork` creates a STANDALONE CLONE (`git clone --no-hardlinks`) plus a
-  # fresh branch `h2code-<session-id>` forked from the CURRENT branch (not
-  # master) and parked under `~/.h2code/worktree/<encoded-project-path>/<branch>`:
+  # fresh branch `<slug>-<session-id>` (`branch_prefix`, slug = the host
+  # product name in identifier form) forked from the CURRENT branch (not
+  # master) and parked under `~/.<dir>/worktree/<encoded-project-path>/<branch>`:
   #
-  #   /home/oleg/project1  ->  ~/.h2code/worktree/home/oleg/project1/h2code-<id>
-  #   C:\Users\oleg\p1     ->  ~/.h2code/worktree/c/users/oleg/p1/h2code-<id>
+  #   /home/oleg/project1  ->  ~/.<dir>/worktree/home/oleg/project1/<slug>-<id>
+  #   C:\Users\oleg\p1     ->  ~/.<dir>/worktree/c/users/oleg/p1/<slug>-<id>
   #
   # A standalone clone (unlike a linked worktree) owns its object database,
   # refs, reflog and config outright, so destructive commands run inside the
   # sandbox (`git branch -D`, `git update-ref`, `git gc --prune=now`, ...)
   # cannot poison the original repository or its other branches. The local
-  # source repository is reachable through the `h2code-main` remote, so
-  # `/merge` can find it and `git push` of the session branch to it works
-  # from the sandbox. `origin` is inherited from the source repo (e.g.
-  # git@github.com:owner/repo.git), so CI observation (which keys off
-  # `git remote get-url origin`) and pushes to the shared remote work in
+  # source repository is reachable through the `<slug>-main` remote
+  # (`local_origin`), so `/merge` can find it and `git push` of the session
+  # branch to it works from the sandbox. `origin` is inherited from the source
+  # repo (e.g. git@github.com:owner/repo.git), so CI observation (which keys
+  # off `git remote get-url origin`) and pushes to the shared remote work in
   # the sandbox exactly like in the original checkout. Sources without a
   # remote of their own keep the legacy layout: `origin` is the local
   # source path, and `main_repo` falls back to it.
@@ -30,14 +32,20 @@ module GenAgent
   # directory layout is the source of truth. Legacy linked worktrees (`.git`
   # file) created by older versions are still listed, merged and cleaned up.
   module Worktree
-    BRANCH_PREFIX = "h2code-"
+    # Branch prefix of fork sandboxes: `<slug>-`, so a session branch reads
+    # `<slug>-<session-id>` for the H2Code host.
+    def self.branch_prefix : String
+      "#{Brand.slug}-"
+    end
 
     # Remote that keeps pointing at the local source repository in fork
     # sandboxes, so `/merge`, list/clean/gc and the sandbox write guard
     # always resolve a local checkout (never a network URL) — see
     # `main_repo`. `origin` itself carries the source repo's own remote
     # URL (GitHub/GitLab) for CI observation and pushes.
-    LOCAL_ORIGIN = "h2code-main"
+    def self.local_origin : String
+      "#{Brand.slug}-main"
+    end
 
     # A `/merge` in flight: which worktree/branch to fold back and where.
     # Checked by the TUI when the merge turn ends.
@@ -50,14 +58,14 @@ module GenAgent
       end
     end
 
-    # Root directory under which all h2code worktrees live.
+    # Root directory under which all fork sandboxes live.
     def self.root(home : String = HomePort.home) : String
       File.join(home, Home.dir_name, "worktree")
     end
 
     # Branch name for a session id.
     def self.branch_for(session_id : String) : String
-      "#{BRANCH_PREFIX}#{session_id}"
+      "#{branch_prefix}#{session_id}"
     end
 
     # Encode an absolute project path into directory segments below the
@@ -88,7 +96,7 @@ module GenAgent
     # git helpers
     # ------------------------------------------------------------------
 
-    # Git env vars that override `-C`-based repo discovery. When h2code (or
+    # Git env vars that override `-C`-based repo discovery. When the host (or
     # its spec suite) runs as a child of a git hook — e.g. the pre-commit
     # hook running `rake spec` — git exports GIT_DIR/GIT_INDEX_FILE pointing
     # at the hosting repo, and every `git -C <other-repo> ...` child would
@@ -142,7 +150,7 @@ module GenAgent
     end
 
     # The main repository a fork sandbox belongs to: the local source remote
-    # (`h2code-main`, set at clone time when the source repo has its own
+    # (`<slug>-main`, set at clone time when the source repo has its own
     # origin), falling back to `origin` for legacy sandboxes whose origin
     # still is the local source path. Never the network URL — callers run
     # git against a local checkout (merge checks, branch deletion, the
@@ -150,7 +158,7 @@ module GenAgent
     # of the shared `.git`. Returns nil when not resolvable.
     def self.main_repo(dir : String) : String?
       if File.directory?(File.join(dir, ".git"))
-        {LOCAL_ORIGIN, "origin"}.each do |remote|
+        {local_origin, "origin"}.each do |remote|
           res = git(dir, "remote", "get-url", remote)
           next unless res[:code] == 0
           url = res[:out].strip
@@ -204,7 +212,7 @@ module GenAgent
     end
 
     # Create a sandbox for `session_id` in `cwd`: a standalone clone of the
-    # current repository with a fresh branch `h2code-<session-id>` cut from
+    # current repository with a fresh branch `<slug>-<session-id>` cut from
     # the CURRENT branch's HEAD. The main checkout (including uncommitted
     # changes and every other branch) is left untouched — the clone shares
     # no refs, objects, reflog or config with it.
@@ -221,12 +229,12 @@ module GenAgent
       # --no-hardlinks: full object copy, not a single shared inode with the
       # original `.git` — the structural poisoning boundary. When the source
       # repo has its own origin, the local source remote is renamed to
-      # `h2code-main` at clone time and `origin` is re-pointed at the
+      # `<slug>-main` at clone time and `origin` is re-pointed at the
       # source's remote URL below — CI observation and pushes to the shared
       # remote work in the sandbox like in the original checkout.
       source_origin = origin_url(cwd)
       if source_origin
-        res = git(cwd, "clone", "--no-hardlinks", "--origin", LOCAL_ORIGIN, cwd, dest)
+        res = git(cwd, "clone", "--no-hardlinks", "--origin", local_origin, cwd, dest)
       else
         res = git(cwd, "clone", "--no-hardlinks", cwd, dest)
       end
@@ -311,7 +319,7 @@ module GenAgent
       end
     end
 
-    # Enumerate h2code fork sandboxes below the root. Directories holding a
+    # Enumerate fork sandboxes below the root. Directories holding a
     # `.git` entry are ours — a `.git` directory marks a standalone clone, a
     # `.git` file marks a legacy linked worktree; anything else is skipped.
     def self.list(home : String = HomePort.home) : Array(Info)

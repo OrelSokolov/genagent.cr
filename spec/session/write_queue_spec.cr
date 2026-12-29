@@ -4,11 +4,11 @@ require "file_utils"
 # Own temp-home helper (unique name — every session spec file defines its
 # own; all files compile into one spec binary).
 def wq_temp_home : String
-  File.join(Dir.tempdir, "h2code-test-#{Random::Secure.hex(8)}")
+  File.join(Dir.tempdir, "genagent-test-#{Random::Secure.hex(8)}")
 end
 
 def wq_temp_base : String
-  File.join(Dir.tempdir, "h2code-wq-#{Random::Secure.hex(8)}")
+  File.join(Dir.tempdir, "genagent-wq-#{Random::Secure.hex(8)}")
 end
 
 # A regular file placed where a directory is expected: every mkdir/open

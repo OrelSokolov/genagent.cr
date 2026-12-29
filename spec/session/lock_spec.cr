@@ -4,7 +4,7 @@ require "file_utils"
 # Distinct helper name: spec/session/session_spec.cr already defines a
 # top-level `temp_home`; both files compile into one spec binary.
 def lock_temp_home : String
-  File.join(Dir.tempdir, "h2code-test-#{Random::Secure.hex(8)}")
+  File.join(Dir.tempdir, "genagent-test-#{Random::Secure.hex(8)}")
 end
 
 describe GenAgent::Session::Lock do

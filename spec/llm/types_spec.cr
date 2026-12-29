@@ -337,24 +337,24 @@ end
 
 describe GenAgent::LLM::Provider do
   it "is the base class of MoonshotProvider" do
-    provider = GenAgent::LLM::MoonshotProvider.new(model: "h2code-for-coding")
+    provider = GenAgent::LLM::MoonshotProvider.new(model: "genagent-for-coding")
     provider.is_a?(GenAgent::LLM::Provider).should be_true
   end
 end
 
 describe GenAgent::LLM::MoonshotProvider do
   it "identifies itself as the moonshot backend" do
-    provider = GenAgent::LLM::MoonshotProvider.new(model: "h2code-for-coding")
+    provider = GenAgent::LLM::MoonshotProvider.new(model: "genagent-for-coding")
     provider.name.should eq("moonshot")
   end
 
   it "exposes the upstream model name" do
-    provider = GenAgent::LLM::MoonshotProvider.new(model: "h2code-for-coding")
-    provider.model_name.should eq("h2code-for-coding")
+    provider = GenAgent::LLM::MoonshotProvider.new(model: "genagent-for-coding")
+    provider.model_name.should eq("genagent-for-coding")
   end
 
   it "shares the OpenAI Chat Completions transport" do
-    provider = GenAgent::LLM::MoonshotProvider.new(model: "h2code-for-coding")
+    provider = GenAgent::LLM::MoonshotProvider.new(model: "genagent-for-coding")
     provider.is_a?(GenAgent::LLM::OpenAIChatProvider).should be_true
   end
 
@@ -548,7 +548,7 @@ end
 
 describe "OpenAIChatProvider request shaping" do
   it "MoonshotProvider sends prompt_cache_key, thinking and max_completion_tokens" do
-    provider = GenAgent::LLM::MoonshotProvider.new(model: "h2code-for-coding")
+    provider = GenAgent::LLM::MoonshotProvider.new(model: "genagent-for-coding")
     provider.prompt_cache_key = "sess-abc"
     provider.thinking_effort = "medium"
     provider.max_context_tokens = 131072
@@ -566,8 +566,8 @@ describe "OpenAIChatProvider request shaping" do
     json["max_completion_tokens"].should eq(130072)
   end
 
-  it "MoonshotProvider omits effort for boolean-only models (h2code-for-coding has no valid_efforts)" do
-    provider = GenAgent::LLM::MoonshotProvider.new(model: "h2code-for-coding")
+  it "MoonshotProvider omits effort for boolean-only models (genagent-for-coding has no valid_efforts)" do
+    provider = GenAgent::LLM::MoonshotProvider.new(model: "genagent-for-coding")
     provider.thinking_effort = "medium"
 
     json = JSON.parse(provider.build_request([GenAgent::LLM::Message.user("hi")], nil).to_json)
@@ -603,7 +603,7 @@ describe "OpenAIChatProvider request shaping" do
   end
 
   it "MoonshotProvider disables thinking for the off token" do
-    provider = GenAgent::LLM::MoonshotProvider.new(model: "h2code-for-coding")
+    provider = GenAgent::LLM::MoonshotProvider.new(model: "genagent-for-coding")
     provider.thinking_effort = "off"
 
     json = JSON.parse(provider.build_request([GenAgent::LLM::Message.user("hi")], nil).to_json)
@@ -667,21 +667,21 @@ describe "OpenAIChatProvider request shaping" do
   end
 
   it "leaves the completion budget unset when no context window is configured" do
-    provider = GenAgent::LLM::MoonshotProvider.new(model: "h2code-for-coding")
+    provider = GenAgent::LLM::MoonshotProvider.new(model: "genagent-for-coding")
     json = JSON.parse(provider.build_request([GenAgent::LLM::Message.user("hi")], nil).to_json)
     json.as_h.has_key?("max_completion_tokens").should be_false
     json.as_h.has_key?("max_tokens").should be_false
   end
 
   it "enables parallel_tool_calls when tools are present" do
-    provider = GenAgent::LLM::MoonshotProvider.new(model: "h2code-for-coding")
+    provider = GenAgent::LLM::MoonshotProvider.new(model: "genagent-for-coding")
     tool = GenAgent::LLM::ToolDefinition.new(GenAgent::LLM::ToolFunction.new(GenAgent::Tools::Names::READ, "reads", JSON.parse("{}")))
     json = JSON.parse(provider.build_request([GenAgent::LLM::Message.user("hi")], [tool]).to_json)
     json["parallel_tool_calls"].should be_true
   end
 
   it "omits parallel_tool_calls when no tools are present" do
-    provider = GenAgent::LLM::MoonshotProvider.new(model: "h2code-for-coding")
+    provider = GenAgent::LLM::MoonshotProvider.new(model: "genagent-for-coding")
     json = JSON.parse(provider.build_request([GenAgent::LLM::Message.user("hi")], nil).to_json)
     json.as_h.has_key?("parallel_tool_calls").should be_false
   end

@@ -1,3 +1,4 @@
+require "../brand"
 require "../i18n/i18n"
 module GenAgent
   module Session
@@ -269,7 +270,7 @@ module GenAgent
         if cb = @on_warning
           cb.call(message)
         else
-          STDERR.puts "h2code: #{message}"
+          STDERR.puts "#{Brand.slug}: #{message}"
         end
       end
 

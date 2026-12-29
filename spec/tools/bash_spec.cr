@@ -38,11 +38,11 @@ describe GenAgent::Tools::Bash do
   end
 
   it "honors the cwd argument" do
-    Dir.mkdir_p("/tmp/h2code-bash-cwd")
+    Dir.mkdir_p("/tmp/genagent-bash-cwd")
     bash = GenAgent::Tools::Bash.new("/tmp")
-    result = bash.execute(JSON.parse(%({"command":"pwd","cwd":"/tmp/h2code-bash-cwd"})))
+    result = bash.execute(JSON.parse(%({"command":"pwd","cwd":"/tmp/genagent-bash-cwd"})))
     result.is_error?.should be_false
-    result.content.should contain("/tmp/h2code-bash-cwd")
+    result.content.should contain("/tmp/genagent-bash-cwd")
   end
 
   it "marks non-zero exit codes as errors with an [exit code: N] trailer" do

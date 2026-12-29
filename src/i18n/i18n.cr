@@ -1,4 +1,5 @@
 require "i18n"
+require "../brand"
 
 # Compile-time locale integrity guard: scripts/i18n_check.cr parses every
 # locale YAML, checks key/placeholder parity with en.yml and duplicate keys.
@@ -113,13 +114,20 @@ module GenAgent
     # itself (rather than raising) when the translation is missing, so a bad
     # key never crashes the UI.
     #
+    # Brand placeholders — `%{product}` (product name), `%{slug}` (its
+    # identifier form), `%{env}` (env-var prefix), `%{home_dir}` (data dir
+    # name under `~`) — are filled from `Brand` / `Home` for every key, so
+    # locale strings never hardcode a product name. Call-site params of
+    # the same names win (`%{dir}` is NOT brand-related: callers pass it
+    # as a working directory).
+    #
     # All named args are converted to plain interpolation params: passing
     # them straight to crystal-i18n would make a `count:` argument select
     # pluralization forms (`key.one` / `key.other`), which no flat
     # translation satisfies — the lookup then fails and the raw key leaks
     # into the UI (`t("ui.undo_count", count: 3)` → "ui.undo_count").
     def self.t(key : String, **kwargs) : String
-      params = Hash(String, String).new
+      params = brand_params
       kwargs.each { |name, value| params[name.to_s] = value.to_s }
       ::I18n.t!(key, params)
     rescue ::I18n::Errors::MissingTranslation
@@ -129,23 +137,20 @@ module GenAgent
     def self.t(key : String, params : Hash | NamedTuple | Nil = nil) : String
       # Same guard for the positional overload: NamedTuple / Symbol-keyed
       # params would never match "%{name}" placeholders on interpolation.
-      if params.is_a?(NamedTuple) || (params.is_a?(Hash) && !params.empty? && params.keys.first.is_a?(Symbol))
-        stringified = Hash(String, String).new
-        params.each { |name, value| stringified[name.to_s] = value.to_s }
-        return ::I18n.t!(key, stringified)
-      end
-      ::I18n.t!(key, params)
+      merged = brand_params
+      params.each { |name, value| merged[name.to_s] = value.to_s } if params
+      ::I18n.t!(key, merged)
     rescue ::I18n::Errors::MissingTranslation
       key
     end
 
     # Resolves the locale to use, in priority order: explicit override, env
-    # `H2CODE_LANG`, system `LANG`/`LC_ALL`, fallback "en".
+    # `<PREFIX>_LANG`, system `LANG`/`LC_ALL`, fallback "en".
     def self.resolve_locale(config_lang : String? = nil, env = ENV) : String
       if lang = config_lang
         return lang if SUPPORTED_LOCALES.includes?(lang)
       end
-      if env_lang = env["H2CODE_LANG"]?
+      if env_lang = env[Brand.env_key("LANG")]?
         resolved = parse_lang(env_lang)
         return resolved if SUPPORTED_LOCALES.includes?(resolved)
       end
@@ -162,6 +167,15 @@ module GenAgent
     # Internal: locale loading
     # ------------------------------------------------------------------
 
+    # Default interpolation params available to every locale string.
+    private def self.brand_params : Hash(String, String)
+      {
+        "product" => Brand.product_name,
+        "slug"    => Brand.slug,
+        "env"     => Brand.env_prefix,
+        "home_dir" => Home.dir_name,
+      } of String => String
+    end
     # Adds a loader for a single locale to `I18n.config.loaders` by parsing
     # the embedded YAML string at runtime.
     private def self.add_locale_loader(name : String) : Nil

@@ -9,7 +9,7 @@ end
 
 describe GenAgent::Tools::RunRg do
   # Shared test directory — created once, cleaned up at the end.
-  test_dir = "/tmp/h2code-test-run-rg"
+  test_dir = "/tmp/genagent-test-run-rg"
   FileUtils.rm_rf(test_dir) if Dir.exists?(test_dir)
   Dir.mkdir_p(test_dir)
 

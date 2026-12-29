@@ -60,24 +60,24 @@ describe GenAgent::Config::Config do
   describe ".load" do
     it "maps behavioral ENV overrides to config fields" do
       prev = {
-        "H2CODE_DEBUG"               => ENV["H2CODE_DEBUG"]?,
-        "H2CODE_DISABLE_CRON"        => ENV["H2CODE_DISABLE_CRON"]?,
-        "H2CODE_CRON_NO_STALE"       => ENV["H2CODE_CRON_NO_STALE"]?,
-        "H2CODE_SUBAGENT_TIMEOUT_MS" => ENV["H2CODE_SUBAGENT_TIMEOUT_MS"]?,
-        "H2CODE_EXPERIMENTAL_FLAG"   => ENV["H2CODE_EXPERIMENTAL_FLAG"]?,
-        "H2CODE_MOCK_SCRIPT"         => ENV["H2CODE_MOCK_SCRIPT"]?,
+        GenAgent::Brand.env_key("DEBUG")               => ENV[GenAgent::Brand.env_key("DEBUG")]?,
+        GenAgent::Brand.env_key("DISABLE_CRON")        => ENV[GenAgent::Brand.env_key("DISABLE_CRON")]?,
+        GenAgent::Brand.env_key("CRON_NO_STALE")       => ENV[GenAgent::Brand.env_key("CRON_NO_STALE")]?,
+        GenAgent::Brand.env_key("SUBAGENT_TIMEOUT_MS") => ENV[GenAgent::Brand.env_key("SUBAGENT_TIMEOUT_MS")]?,
+        GenAgent::Brand.env_key("EXPERIMENTAL_FLAG")   => ENV[GenAgent::Brand.env_key("EXPERIMENTAL_FLAG")]?,
+        GenAgent::Brand.env_key("MOCK_SCRIPT")         => ENV[GenAgent::Brand.env_key("MOCK_SCRIPT")]?,
         "EDITOR"                     => ENV["EDITOR"]?,
         "TMPDIR"                     => ENV["TMPDIR"]?,
         "GIT_TERMINAL_PROMPT"        => ENV["GIT_TERMINAL_PROMPT"]?,
         "SHELL"                      => ENV["SHELL"]?,
       }
       begin
-        ENV["H2CODE_DEBUG"] = "1"
-        ENV["H2CODE_DISABLE_CRON"] = "1"
-        ENV["H2CODE_CRON_NO_STALE"] = "1"
-        ENV["H2CODE_SUBAGENT_TIMEOUT_MS"] = "9000"
-        ENV["H2CODE_EXPERIMENTAL_FLAG"] = "on"
-        ENV["H2CODE_MOCK_SCRIPT"] = "plan"
+        ENV[GenAgent::Brand.env_key("DEBUG")] = "1"
+        ENV[GenAgent::Brand.env_key("DISABLE_CRON")] = "1"
+        ENV[GenAgent::Brand.env_key("CRON_NO_STALE")] = "1"
+        ENV[GenAgent::Brand.env_key("SUBAGENT_TIMEOUT_MS")] = "9000"
+        ENV[GenAgent::Brand.env_key("EXPERIMENTAL_FLAG")] = "on"
+        ENV[GenAgent::Brand.env_key("MOCK_SCRIPT")] = "plan"
         ENV["EDITOR"] = "emacs"
         ENV["TMPDIR"] = "/custom-tmp"
         ENV["GIT_TERMINAL_PROMPT"] = "1"
@@ -150,7 +150,7 @@ describe GenAgent::Config::Config do
       config = GenAgent::Config::Config.new
       config.zai_api_key = "sk-dirty\r\n"
 
-      path = File.join(Dir.tempdir, "h2code-config-test-#{Random::Secure.hex(8)}.json")
+      path = File.join(Dir.tempdir, "genagent-config-test-#{Random::Secure.hex(8)}.json")
       begin
         config.save(path)
         content = File.read(path)
@@ -307,7 +307,7 @@ describe GenAgent::Config::Config do
       config.gitlab_token.should eq("glpat_xyz")
       config.gitlab_endpoint.should eq("https://gitlab.corp.io")
 
-      path = File.join(Dir.tempdir, "h2code-config-test-#{Random::Secure.hex(8)}.json")
+      path = File.join(Dir.tempdir, "genagent-config-test-#{Random::Secure.hex(8)}.json")
       begin
         config.save(path)
         reloaded = GenAgent::Config::Config.parse_json(File.read(path))
@@ -327,7 +327,7 @@ describe GenAgent::Config::Config do
       config = GenAgent::Config::Config.parse_json(%({"github": {"token": "ghp_abc123"}}))
       config.github_token.should eq("ghp_abc123")
 
-      path = File.join(Dir.tempdir, "h2code-config-test-#{Random::Secure.hex(8)}.json")
+      path = File.join(Dir.tempdir, "genagent-config-test-#{Random::Secure.hex(8)}.json")
       begin
         config.save(path)
         reloaded = GenAgent::Config::Config.parse_json(File.read(path))
@@ -358,7 +358,7 @@ describe GenAgent::Config::Config do
       config.provider_name = "ollama"
       config.ollama_endpoint = "http://localhost:11434/v1"
 
-      path = File.join(Dir.tempdir, "h2code-config-test-#{Random::Secure.hex(8)}.json")
+      path = File.join(Dir.tempdir, "genagent-config-test-#{Random::Secure.hex(8)}.json")
       begin
         config.save(path)
         content = File.read(path)
@@ -376,7 +376,7 @@ describe GenAgent::Config::Config do
       config = GenAgent::Config::Config.new
       config.debug_zones = true
 
-      path = File.join(Dir.tempdir, "h2code-config-test-#{Random::Secure.hex(8)}.json")
+      path = File.join(Dir.tempdir, "genagent-config-test-#{Random::Secure.hex(8)}.json")
       begin
         config.save(path)
         reloaded = GenAgent::Config::Config.parse_json(File.read(path))
@@ -391,7 +391,7 @@ describe GenAgent::Config::Config do
       config.show_tips?.should be_true
 
       config.show_tips = false
-      path = File.join(Dir.tempdir, "h2code-config-test-#{Random::Secure.hex(8)}.json")
+      path = File.join(Dir.tempdir, "genagent-config-test-#{Random::Secure.hex(8)}.json")
       begin
         config.save(path)
         reloaded = GenAgent::Config::Config.parse_json(File.read(path))
@@ -410,7 +410,7 @@ describe GenAgent::Config::Config do
       config.sudo_mode.should eq("off")
 
       config.sudo_mode = "request"
-      path = File.join(Dir.tempdir, "h2code-config-test-#{Random::Secure.hex(8)}.json")
+      path = File.join(Dir.tempdir, "genagent-config-test-#{Random::Secure.hex(8)}.json")
       begin
         config.save(path)
         content = File.read(path)
@@ -435,7 +435,7 @@ describe GenAgent::Config::Config do
       config.transcription.language.should eq("ru")
       config.transcription.max_duration_sec.should eq(60)
 
-      path = File.join(Dir.tempdir, "h2code-config-test-#{Random::Secure.hex(8)}.json")
+      path = File.join(Dir.tempdir, "genagent-config-test-#{Random::Secure.hex(8)}.json")
       begin
         config.save(path)
         reloaded = GenAgent::Config::Config.parse_json(File.read(path))
@@ -468,18 +468,18 @@ describe GenAgent::Config::Config do
       config.transcription.enabled?.should be_false
     end
 
-    it "maps H2CODE_VOICE_SOCKET to the transcription socket" do
-      prev = ENV["H2CODE_VOICE_SOCKET"]?
+    it "maps the brand-scoped VOICE_SOCKET env to the transcription socket" do
+      prev = ENV[GenAgent::Brand.env_key("VOICE_SOCKET")]?
       begin
-        ENV["H2CODE_VOICE_SOCKET"] = "/tmp/other-voice.sock"
+        ENV[GenAgent::Brand.env_key("VOICE_SOCKET")] = "/tmp/other-voice.sock"
         config = GenAgent::Config::Config.load(
           "/tmp/genagent-spec-nonexistent-#{Random::Secure.hex(4)}.json")
         config.transcription.socket.should eq("/tmp/other-voice.sock")
       ensure
         if prev
-          ENV["H2CODE_VOICE_SOCKET"] = prev
+          ENV[GenAgent::Brand.env_key("VOICE_SOCKET")] = prev
         else
-          ENV.delete("H2CODE_VOICE_SOCKET")
+          ENV.delete(GenAgent::Brand.env_key("VOICE_SOCKET"))
         end
       end
     end
@@ -493,7 +493,7 @@ describe GenAgent::Config::Config do
       config = GenAgent::Config::Config.new
       config.services = GenAgent::Config::ServicesConfig.new(moonshot_search: ms)
 
-      path = File.join(Dir.tempdir, "h2code-config-test-#{Random::Secure.hex(8)}.json")
+      path = File.join(Dir.tempdir, "genagent-config-test-#{Random::Secure.hex(8)}.json")
       begin
         config.save(path)
         reloaded = GenAgent::Config::Config.parse_json(File.read(path))
@@ -529,7 +529,7 @@ describe GenAgent::Config::Config do
       config = GenAgent::Config::Config.new
       config.text_only_models = ["glm-5.2"]
 
-      path = File.join(Dir.tempdir, "h2code-config-test-#{Random::Secure.hex(8)}.json")
+      path = File.join(Dir.tempdir, "genagent-config-test-#{Random::Secure.hex(8)}.json")
       begin
         config.save(path)
         reloaded = GenAgent::Config::Config.parse_json(File.read(path))
@@ -544,8 +544,8 @@ describe GenAgent::Config::Config do
       config.text_only_models.should be_empty
 
       # mark_text_only_model! saves to the default path — point HOME-derived
-      # h2code home at a temp dir so the test never touches the real config.
-      tmp_home = File.join(Dir.tempdir, "h2code-home-#{Random::Secure.hex(8)}")
+      # agent home at a temp dir so the test never touches the real config.
+      tmp_home = File.join(Dir.tempdir, "genagent-home-#{Random::Secure.hex(8)}")
       Dir.mkdir_p(tmp_home)
       old_home = ENV["GENAGENT_HOME"]?
       ENV["GENAGENT_HOME"] = tmp_home
@@ -614,9 +614,9 @@ describe GenAgent::Config::Config do
 end
 
 describe "GenAgent.build_named_provider with nil" do
-  # build_named_provider lives in h2code.cr which auto-runs the CLI on require,
-  # so these are covered by the integration test in spec/h2code_spec.cr instead.
-  it "placeholder — see h2code integration tests" do
+  # build_named_provider lives in the host entry point, which auto-runs the CLI on require,
+  # so these are covered by the host's integration tests instead.
+  it "placeholder — see host integration tests" do
     true.should be_true
   end
 end

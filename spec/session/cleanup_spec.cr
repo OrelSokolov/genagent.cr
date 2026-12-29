@@ -4,7 +4,7 @@ require "file_utils"
 # Distinct helper name: other specs in this directory already define
 # `temp_home` / `lock_temp_home`; all files compile into one spec binary.
 def cleanup_temp_home : String
-  File.join(Dir.tempdir, "h2code-cleanup-test-#{Random::Secure.hex(8)}")
+  File.join(Dir.tempdir, "genagent-cleanup-test-#{Random::Secure.hex(8)}")
 end
 
 describe GenAgent::Session::Cleanup do

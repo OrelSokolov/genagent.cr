@@ -133,7 +133,7 @@ module GenAgent
       # --------------------------------------------------------------------
       describe ConfigLoader do
         it "parses mcp.json with args + env" do
-          home = File.join(Dir.tempdir, "h2code-mcp-#{Random::Secure.hex(8)}")
+          home = File.join(Dir.tempdir, "genagent-mcp-#{Random::Secure.hex(8)}")
           Dir.mkdir_p(home)
           begin
             File.write(File.join(home, "mcp.json"), <<-JSON)
@@ -162,7 +162,7 @@ module GenAgent
         end
 
         it "parses mcp.json (mcpServers object)" do
-          home = File.join(Dir.tempdir, "h2code-mcp-#{Random::Secure.hex(8)}")
+          home = File.join(Dir.tempdir, "genagent-mcp-#{Random::Secure.hex(8)}")
           Dir.mkdir_p(home)
           begin
             File.write(File.join(home, "mcp.json"), <<-JSON)
@@ -189,11 +189,11 @@ module GenAgent
         end
 
         it "merges user + project mcp.json by name (project wins)" do
-          home = File.join(Dir.tempdir, "h2code-mcp-#{Random::Secure.hex(8)}")
-          h2code_home = File.join(home, ".genagent")
-          Dir.mkdir_p(h2code_home)
+          home = File.join(Dir.tempdir, "genagent-mcp-#{Random::Secure.hex(8)}")
+          agent_home = File.join(home, ".genagent")
+          Dir.mkdir_p(agent_home)
           begin
-            File.write(File.join(h2code_home, "mcp.json"), <<-JSON)
+            File.write(File.join(agent_home, "mcp.json"), <<-JSON)
               {
                 "mcpServers": {
                   "github": { "command": "node", "args": [] },
@@ -212,7 +212,7 @@ module GenAgent
         end
 
         it "tolerates a missing mcp.json" do
-          home = File.join(Dir.tempdir, "h2code-mcp-none-#{Random::Secure.hex(8)}")
+          home = File.join(Dir.tempdir, "genagent-mcp-none-#{Random::Secure.hex(8)}")
           Dir.mkdir_p(home)
           begin
             servers = ConfigLoader.load(home, cwd: home)
@@ -223,7 +223,7 @@ module GenAgent
         end
 
         it "parses providers (array) and provider (single string) from mcp.json" do
-          home = File.join(Dir.tempdir, "h2code-mcp-prov2-#{Random::Secure.hex(8)}")
+          home = File.join(Dir.tempdir, "genagent-mcp-prov2-#{Random::Secure.hex(8)}")
           Dir.mkdir_p(home)
           begin
             File.write(File.join(home, "mcp.json"), <<-JSON)
@@ -251,7 +251,7 @@ module GenAgent
         end
 
         it "parses toolAliases from mcp.json" do
-          home = File.join(Dir.tempdir, "h2code-mcp-aliases-#{Random::Secure.hex(8)}")
+          home = File.join(Dir.tempdir, "genagent-mcp-aliases-#{Random::Secure.hex(8)}")
           Dir.mkdir_p(home)
           begin
             File.write(File.join(home, "mcp.json"), <<-JSON)
@@ -277,7 +277,7 @@ module GenAgent
         end
 
         it "parses providers from mcp.json" do
-          home = File.join(Dir.tempdir, "h2code-mcp-prov-#{Random::Secure.hex(8)}")
+          home = File.join(Dir.tempdir, "genagent-mcp-prov-#{Random::Secure.hex(8)}")
           Dir.mkdir_p(home)
           begin
             File.write(File.join(home, "mcp.json"), <<-JSON)
@@ -305,7 +305,7 @@ module GenAgent
         end
 
         it "resolves relative stdio cwd against the file directory" do
-          home = File.join(Dir.tempdir, "h2code-mcp-cwd-#{Random::Secure.hex(8)}")
+          home = File.join(Dir.tempdir, "genagent-mcp-cwd-#{Random::Secure.hex(8)}")
           subdir = File.join(home, "subproject")
           Dir.mkdir_p(subdir)
           begin
@@ -329,7 +329,7 @@ module GenAgent
         end
 
         it "keeps absolute stdio cwd as-is" do
-          home = File.join(Dir.tempdir, "h2code-mcp-abs-#{Random::Secure.hex(8)}")
+          home = File.join(Dir.tempdir, "genagent-mcp-abs-#{Random::Secure.hex(8)}")
           Dir.mkdir_p(home)
           abs = File.join(home, "absdir")
           begin
@@ -681,7 +681,7 @@ module GenAgent
         end
 
         it "uses toolAliases when registering cached proxy tools" do
-          home = File.join(Dir.tempdir, "h2code-mcp-alias-#{Random::Secure.hex(8)}")
+          home = File.join(Dir.tempdir, "genagent-mcp-alias-#{Random::Secure.hex(8)}")
           ENV["GENAGENT_HOME"] = home
           Dir.mkdir_p(home)
           begin
@@ -739,7 +739,7 @@ module GenAgent
       # --------------------------------------------------------------------
       describe ConfigLoader do
         it "parses OAuth fields from mcp.json" do
-          home = File.join(Dir.tempdir, "h2code-oauth-cfg-#{Random::Secure.hex(8)}")
+          home = File.join(Dir.tempdir, "genagent-oauth-cfg-#{Random::Secure.hex(8)}")
           Dir.mkdir_p(home)
           begin
             File.write(File.join(home, "mcp.json"), <<-JSON)
@@ -774,7 +774,7 @@ module GenAgent
       # --------------------------------------------------------------------
       describe OAuth do
         it "saves and loads tokens" do
-          home = File.join(Dir.tempdir, "h2code-oauth-#{Random::Secure.hex(8)}")
+          home = File.join(Dir.tempdir, "genagent-oauth-#{Random::Secure.hex(8)}")
           Dir.mkdir_p(home)
           begin
             tokens = OAuthTokens.new("access-123", "refresh-456", "Bearer",
@@ -798,7 +798,7 @@ module GenAgent
         end
 
         it "clears tokens" do
-          home = File.join(Dir.tempdir, "h2code-oauth-#{Random::Secure.hex(8)}")
+          home = File.join(Dir.tempdir, "genagent-oauth-#{Random::Secure.hex(8)}")
           Dir.mkdir_p(home)
           begin
             tokens = OAuthTokens.new("tok")
@@ -987,7 +987,7 @@ module GenAgent
     # --------------------------------------------------------------------
     describe ToolCache do
       it "saves and loads tool definitions" do
-        home = File.join(Dir.tempdir, "h2code-tc-#{Random::Secure.hex(8)}")
+        home = File.join(Dir.tempdir, "genagent-tc-#{Random::Secure.hex(8)}")
         ENV["GENAGENT_HOME"] = home
         Dir.mkdir_p(home)
         begin
@@ -1012,7 +1012,7 @@ module GenAgent
       end
 
       it "returns nil for unknown provider/server" do
-        home = File.join(Dir.tempdir, "h2code-tc-#{Random::Secure.hex(8)}")
+        home = File.join(Dir.tempdir, "genagent-tc-#{Random::Secure.hex(8)}")
         ENV["GENAGENT_HOME"] = home
         Dir.mkdir_p(home)
         begin
@@ -1024,7 +1024,7 @@ module GenAgent
       end
 
       it "clears one server or all servers for a provider" do
-        home = File.join(Dir.tempdir, "h2code-tc-#{Random::Secure.hex(8)}")
+        home = File.join(Dir.tempdir, "genagent-tc-#{Random::Secure.hex(8)}")
         ENV["GENAGENT_HOME"] = home
         Dir.mkdir_p(home)
         begin

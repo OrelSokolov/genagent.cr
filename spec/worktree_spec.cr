@@ -15,8 +15,8 @@ private def with_git_repo(&)
     pending! "git unavailable"
     return
   end
-  repo = File.join(Dir.tempdir, "h2code-wt-spec-#{Random::Secure.hex(6)}")
-  home = File.join(Dir.tempdir, "h2code-wt-home-#{Random::Secure.hex(6)}")
+  repo = File.join(Dir.tempdir, "genagent-wt-spec-#{Random::Secure.hex(6)}")
+  home = File.join(Dir.tempdir, "genagent-wt-home-#{Random::Secure.hex(6)}")
   Dir.mkdir_p(repo)
   Dir.mkdir_p(home)
   wt_git(repo, "init", "-b", "main")
@@ -73,7 +73,7 @@ module GenAgent
 
     describe "branch_for" do
       it "prefixes the session id" do
-        Worktree.branch_for("abc123").should eq("h2code-abc123")
+        Worktree.branch_for("abc123").should eq("genagent-abc123")
       end
     end
 
@@ -84,7 +84,7 @@ module GenAgent
           result.success?.should be_true
           result.path.should_not be_nil
           dest = result.path.not_nil!
-          result.branch.not_nil!.should eq("h2code-sess01")
+          result.branch.not_nil!.should eq("genagent-sess01")
 
           # A standalone clone, not a linked worktree: own .git directory.
           File.directory?(File.join(dest, ".git")).should be_true
@@ -92,13 +92,13 @@ module GenAgent
           Worktree.worktree?(repo).should be_false
 
           File.exists?(File.join(dest, "a.txt")).should be_true
-          Worktree.current_branch(dest).should eq("h2code-sess01")
+          Worktree.current_branch(dest).should eq("genagent-sess01")
           # Cut from the current branch's tip (main), not master:
-          wt_git(dest, "rev-parse", "h2code-sess01").should eq(
+          wt_git(dest, "rev-parse", "genagent-sess01").should eq(
             wt_git(repo, "rev-parse", "main"))
           # The session branch exists ONLY inside the clone — the original
           # repository's refs are untouched.
-          wt_git_ok?(repo, "rev-parse", "--verify", "h2code-sess01").should be_false
+          wt_git_ok?(repo, "rev-parse", "--verify", "genagent-sess01").should be_false
           # The clone's origin points back at the source repo.
           Worktree.main_repo(dest).should eq(File.expand_path(repo))
         end
@@ -120,8 +120,8 @@ module GenAgent
         with_git_repo do |repo, home|
           dest = Worktree.create(repo, "sess09", home).path.not_nil!
           # Push stays enabled out of the box; fetch still works for /merge.
-          wt_git_ok?(dest, "push", "origin", "h2code-sess09").should be_true
-          wt_git_ok?(repo, "rev-parse", "--verify", "h2code-sess09").should be_true
+          wt_git_ok?(dest, "push", "origin", "genagent-sess09").should be_true
+          wt_git_ok?(repo, "rev-parse", "--verify", "genagent-sess09").should be_true
           wt_git_ok?(dest, "fetch", "origin").should be_true
         end
       end
@@ -141,7 +141,7 @@ module GenAgent
 
           # The local source repo stays reachable via the local remote for
           # /merge, list/clean/gc and the sandbox write guard.
-          wt_git(dest, "remote", "get-url", "h2code-main").should eq(
+          wt_git(dest, "remote", "get-url", "genagent-main").should eq(
             File.expand_path(repo))
           Worktree.main_repo(dest).should eq(File.expand_path(repo))
 
@@ -149,8 +149,8 @@ module GenAgent
           infos.size.should eq(1)
           infos[0].main_repo.should eq(File.expand_path(repo))
 
-          wt_git_ok?(dest, "push", "h2code-main", "h2code-sess11").should be_true
-          wt_git_ok?(repo, "rev-parse", "--verify", "h2code-sess11").should be_true
+          wt_git_ok?(dest, "push", "genagent-main", "genagent-sess11").should be_true
+          wt_git_ok?(repo, "rev-parse", "--verify", "genagent-sess11").should be_true
         end
       end
 
@@ -164,7 +164,7 @@ module GenAgent
       end
 
       it "fails outside a git repository" do
-        home = File.join(Dir.tempdir, "h2code-wt-home-#{Random::Secure.hex(6)}")
+        home = File.join(Dir.tempdir, "genagent-wt-home-#{Random::Secure.hex(6)}")
         Dir.mkdir_p(home)
         begin
           result = Worktree.create(home, "sess05", home)
@@ -178,20 +178,20 @@ module GenAgent
       # Regression: git exports GIT_DIR/GIT_INDEX_FILE into hook processes,
       # and the pre-commit hook runs this suite via `rake spec`. Those vars
       # override `-C` discovery, so without scrubbing every git command in
-      # the suite silently hit the HOSTING repo (created h2code-sess*
+      # the suite silently hit the HOSTING repo (created genagent-sess*
       # branches there, committed its index as "init", and poisoned its
       # shared config with the temp repo's user.name). See
       # Worktree::GIT_ENV_SCRUB.
       it "targets the temp repo even with hook-exported GIT_DIR set" do
         with_git_repo do |repo, home|
-          ENV["GIT_DIR"] = File.join(Dir.tempdir, "h2code-wt-bogus-gitdir")
+          ENV["GIT_DIR"] = File.join(Dir.tempdir, "genagent-wt-bogus-gitdir")
           ENV["GIT_WORK_TREE"] = Dir.tempdir
           begin
             Worktree.current_branch(repo).should eq("main")
             wt_git(repo, "status", "--porcelain").should be_empty
             result = Worktree.create(repo, "sess08", home)
             result.success?.should be_true
-            Worktree.current_branch(result.path.not_nil!).should eq("h2code-sess08")
+            Worktree.current_branch(result.path.not_nil!).should eq("genagent-sess08")
           ensure
             ENV.delete("GIT_DIR")
             ENV.delete("GIT_WORK_TREE")
@@ -228,14 +228,14 @@ module GenAgent
           wt_git(dest, "add", "-A")
           wt_git(dest, "commit", "-m", "feature")
           Worktree.dirty?(dest).should be_false
-          wt_git(repo, "fetch", dest, "+h2code-sess03:h2code-sess03")
-          wt_git(repo, "merge", "h2code-sess03", "--no-edit")
-          Worktree.branch_merged?(repo, "h2code-sess03").should be_true
+          wt_git(repo, "fetch", dest, "+genagent-sess03:genagent-sess03")
+          wt_git(repo, "merge", "genagent-sess03", "--no-edit")
+          Worktree.branch_merged?(repo, "genagent-sess03").should be_true
 
           # list reflects the state.
           infos = Worktree.list(home)
           infos.size.should eq(1)
-          infos[0].branch.should eq("h2code-sess03")
+          infos[0].branch.should eq("genagent-sess03")
           infos[0].merged?.should be_true
           infos[0].dirty?.should be_false
           infos[0].main_repo.should eq(File.expand_path(repo))
@@ -244,7 +244,7 @@ module GenAgent
           clean = Worktree.clean(home)
           clean.removed.should contain(dest)
           File.exists?(dest).should be_false
-          wt_git(repo, "branch", "--list", "h2code-sess03").should be_empty
+          wt_git(repo, "branch", "--list", "genagent-sess03").should be_empty
         end
       end
 
@@ -277,7 +277,7 @@ module GenAgent
             File.write(File.join(unmerged, "a.txt"), "wip\n")
             wt_git(unmerged, "add", "-A")
             wt_git(unmerged, "commit", "-m", "wip")
-            wt_git(repo, "fetch", unmerged, "+h2code-sess20:h2code-sess20")
+            wt_git(repo, "fetch", unmerged, "+genagent-sess20:genagent-sess20")
 
             # Dirty sandbox with uncommitted changes — removed anyway.
             dirty = Worktree.create(repo, "sess21", home).path.not_nil!
@@ -291,7 +291,7 @@ module GenAgent
             File.exists?(unmerged).should be_false
             File.exists?(dirty).should be_false
             # The pushed branch was force-deleted from the source repo.
-            wt_git(repo, "branch", "--list", "h2code-sess20").should be_empty
+            wt_git(repo, "branch", "--list", "genagent-sess20").should be_empty
             # The source repo's own branch survives.
             wt_git_ok?(repo, "rev-parse", "--verify", "main").should be_true
 
@@ -334,8 +334,8 @@ module GenAgent
 
           # Freshly merged: gc skips it (still within the age window).
           fresh = Worktree.create(repo, "sess07", home).path.not_nil!
-          wt_git(repo, "fetch", fresh, "+h2code-sess07:h2code-sess07")
-          wt_git(repo, "merge", "h2code-sess07", "--no-edit")
+          wt_git(repo, "fetch", fresh, "+genagent-sess07:genagent-sess07")
+          wt_git(repo, "merge", "genagent-sess07", "--no-edit")
 
           removed = Worktree.gc(home, max_age_days: 14)
           removed.should be_empty

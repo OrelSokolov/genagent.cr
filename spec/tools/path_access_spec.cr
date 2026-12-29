@@ -53,7 +53,7 @@ describe GenAgent::Tools::PathAccess do
 
     describe ".windows_absolute_path?" do
       it "accepts drive-absolute, drive-slash, UNC and rooted forms" do
-        ["C:\\Users\\orelc\\h2code\\Rakefile", "C:/Users/orelc/h2code/Rakefile",
+        ["C:\\Users\\orelc\\genagent\\Rakefile", "C:/Users/orelc/genagent/Rakefile",
          "c:\\f", "d:/f", "\\\\server\\share\\f", "\\Users\\x\\f", "/Users/x/f"].each do |p|
           pa.windows_absolute_path?(p).should be_true
         end
@@ -67,8 +67,8 @@ describe GenAgent::Tools::PathAccess do
     end
 
     it ".windows_comparison_form folds case and separators" do
-      pa.windows_comparison_form("C:/Users/ORELC/h2code/Rakefile")
-        .should eq("c:\\users\\orelc\\h2code\\rakefile")
+      pa.windows_comparison_form("C:/Users/ORELC/genagent/Rakefile")
+        .should eq("c:\\users\\orelc\\genagent\\rakefile")
     end
 
     it "within_directory? matches across separator and case differences (windows core)" do
@@ -78,11 +78,11 @@ describe GenAgent::Tools::PathAccess do
           pa.windows_comparison_form(b),
           '\\')
       }
-      within.call("C:\\Users\\orelc\\h2code\\Rakefile", "C:/Users/orelc/h2code").should be_true
-      within.call("c:\\users\\ORELC\\h2code\\src\\main.cr", "C:\\Users\\orelc\\h2code").should be_true
-      within.call("C:\\Users\\orelc\\h2code", "C:/Users/orelc/h2code").should be_true
-      within.call("C:\\Users\\orelc\\h2code-evil\\x", "C:/Users/orelc/h2code").should be_false
-      within.call("C:\\Users\\orelc", "C:/Users/orelc/h2code").should be_false
+      within.call("C:\\Users\\orelc\\genagent\\Rakefile", "C:/Users/orelc/genagent").should be_true
+      within.call("c:\\users\\ORELC\\genagent\\src\\main.cr", "C:\\Users\\orelc\\genagent").should be_true
+      within.call("C:\\Users\\orelc\\genagent", "C:/Users/orelc/genagent").should be_true
+      within.call("C:\\Users\\orelc\\genagent-evil\\x", "C:/Users/orelc/genagent").should be_false
+      within.call("C:\\Users\\orelc", "C:/Users/orelc/genagent").should be_false
     end
   end
 

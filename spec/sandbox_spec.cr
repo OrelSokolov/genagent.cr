@@ -17,8 +17,8 @@ private def with_sandbox(&)
     pending! "git unavailable"
     return
   end
-  repo = File.join(Dir.tempdir, "h2code-sb-repo-#{Random::Secure.hex(6)}")
-  home = File.join(Dir.tempdir, "h2code-sb-home-#{Random::Secure.hex(6)}")
+  repo = File.join(Dir.tempdir, "genagent-sb-repo-#{Random::Secure.hex(6)}")
+  home = File.join(Dir.tempdir, "genagent-sb-home-#{Random::Secure.hex(6)}")
   Dir.mkdir_p(repo)
   Dir.mkdir_p(home)
   sb_git(repo, "init", "-b", "main")
@@ -69,7 +69,7 @@ module GenAgent
       it "ignores occurrences inside the sandbox's own path" do
         # The encoded project path mirrors the original repo's segments,
         # so the sandbox path literally contains the repo path inside it.
-        sandbox = "/home/oleg/.h2code/worktree/home/oleg/p1/h2code-s1"
+        sandbox = "/home/oleg/.genagent/worktree/home/oleg/p1/genagent-s1"
         Sandbox.command_references?("git -C #{sandbox} status",
           "/home/oleg/p1", sandbox: sandbox).should be_false
         # ...but a genuine reference next to it still matches.

@@ -8,7 +8,7 @@ require "./version"
 
 module GenAgent
   # Crash-report collector: writes unhandled exceptions raised during agent
-  # operation into `~/.h2code/exceptions/` so a developer can inspect them
+  # operation into `~/.<dir>/exceptions/` so a developer can inspect them
   # after the fact. Every method is best-effort — the handler must never
   # raise itself and crash the process it was supposed to report on.
   module ExceptionHandler

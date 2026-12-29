@@ -49,7 +49,7 @@ module GenAgent
     #      is optional — public projects answer anonymous queries; private
     #      ones (401/403/404) are retried through the `glab` CLI
     #      (`glab api`, when installed) so its login covers them too.
-    #      Manual bindings from `~/.h2code/ci.json` (written by the
+    #      Manual bindings from `~/.<dir>/ci.json` (written by the
     #      `/ci type <provider> [host]` command) take precedence over
     #      the host whitelists: once a host is bound, every repository
     #      on it is detected as that provider.
@@ -131,7 +131,7 @@ module GenAgent
         (ssh || https).try { |m| m[1].downcase.split(':')[0]? }
       end
 
-      # Manual CI provider bindings, persisted as `<h2code home>/ci.json`:
+      # Manual CI provider bindings, persisted as `<agent home>/ci.json`:
       #
       #   {"hosts": {"gl.example.com": "gitlab"},
       #    "urls":  {"git@gl.example.com:acme/app.git": "gitlab"}}
@@ -570,7 +570,7 @@ module GenAgent
         # Manual CI provider bindings (ci.json) — `/ci type gitlab|github
         # [host]` writes them; detection consults them before the
         # host whitelists. Memory-only by default; the wiring sites point
-        # it at <h2code home>/ci.json.
+        # it at <agent home>/ci.json.
         property bindings : Bindings = Bindings.new
         # Injectable REST GET for tests; defaults to real GithubApi/GitlabApi.
         property api_get : (String -> ApiResponse)? = nil

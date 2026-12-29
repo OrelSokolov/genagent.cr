@@ -14,7 +14,7 @@ module GenAgent
     # Codex exposes the same capability as `unified_exec` + `write_stdin`.
     #
     # Lifecycle: sessions live in a process-global service (the Cron
-    # pattern), survive across tool calls within one h2code process, and
+    # pattern), survive across tool calls within one host process, and
     # are killed by `stop_all` on agent exit. They are NOT background
     # tasks: TaskList/TaskStop do not see them; use the `list` / `kill`
     # actions instead.

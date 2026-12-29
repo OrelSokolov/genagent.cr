@@ -1,4 +1,5 @@
 require "json"
+require "../brand"
 require "./openai_chat_provider"
 module GenAgent
   module LLM
@@ -60,7 +61,7 @@ module GenAgent
       if (oauth.nil? || !oauth.usable?) && config.api_key.to_s.empty?
         raise ProviderConfigError.new(
           "No Moonshot credentials found. Either:\n" \
-          "  1. Run `h2code token <TOKEN>` to store the token in h2code's config\n" \
+          "  1. Run `#{Brand.slug} token <TOKEN>` to store the token in #{Brand.product_name}'s config\n" \
           "  2. Set MOONSHOT_API_KEY environment variable\n" \
           "  3. Login with Moonshot's kimi-code CLI (creates ~/.kimi-code/credentials/kimi-code.json)")
       end

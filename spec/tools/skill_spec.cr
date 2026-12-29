@@ -92,7 +92,7 @@ describe GenAgent::Tools::Skill do
     injected = memory.history.find(&.origin.injection?)
     injected.should_not be_nil
     text = (injected || raise "injected should not be nil").message.text
-    text.should contain("<h2code-skill-loaded")
+    text.should contain("<#{GenAgent::Tools::Skill.loaded_tag}")
     text.should contain(%(name="commit"))
     text.should contain(%(trigger="model-tool"))
     text.should contain(%(source="project"))
@@ -259,7 +259,7 @@ end
 describe GenAgent::Tools::SkillDiscovery do
   it "discovers directory skills from a project root" do
     tmp = Dir.tempdir
-    work = File.join(tmp, "h2code_skill_#{Random::Secure.hex(6)}")
+    work = File.join(tmp, "genagent_skill_#{Random::Secure.hex(6)}")
     skill_dir = File.join(work, ".agents", "skills", "lint")
     Dir.mkdir_p(skill_dir)
     begin

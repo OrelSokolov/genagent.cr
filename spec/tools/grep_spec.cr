@@ -2,7 +2,7 @@ require "../spec_helper"
 
 describe GenAgent::Tools::Grep do
   # Shared test directory — created once, cleaned up at the end.
-  test_dir = "/tmp/h2code-test-grep"
+  test_dir = "/tmp/genagent-test-grep"
   FileUtils.rm_rf(test_dir) if Dir.exists?(test_dir)
   Dir.mkdir_p(test_dir)
 

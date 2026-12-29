@@ -5,11 +5,11 @@ module GenAgent
     class AgentsMd
       def self.discover(cwd : String) : String
         home = HomePort.home
-        h2code_home = Home.path
+        agent_home = Home.path
 
         paths = [] of String
 
-        user_agents = File.join(h2code_home, "AGENTS.md")
+        user_agents = File.join(agent_home, "AGENTS.md")
         paths << user_agents if File.exists?(user_agents)
 
         user_agents2 = File.join(home, ".agents", "AGENTS.md")

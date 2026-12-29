@@ -15,7 +15,7 @@ module GenAgent
     end
 
     # Persisted OAuth token set for one MCP server. Stored as JSON at
-    # `~/.h2code/mcp-tokens/<server>.json` so reconnections reuse the same
+    # `~/.<dir>/mcp-tokens/<server>.json` so reconnections reuse the same
     # access token until it expires (then refresh).
     struct OAuthTokens
       include JSON::Serializable
@@ -76,7 +76,7 @@ module GenAgent
       STATE_LEN         = 32
 
       # Try to load persisted tokens for `server_name` + `server_url` from the
-      # h2code credentials dir. Mirrors JS `JsonFileStore.read`.
+      # agent credentials dir. Mirrors JS `JsonFileStore.read`.
       def self.load_tokens(server_name : String, server_url : String, home_dir : String) : OAuthTokens?
         path = tokens_path(server_name, server_url, home_dir)
         return nil unless File.exists?(path)
@@ -86,7 +86,7 @@ module GenAgent
       end
 
       # Persist tokens via atomic write (temp → fsync → rename) at mode 0600,
-      # under `<h2code_home>/credentials/mcp/` at mode 0700. Mirrors JS
+      # under `<agent home>/credentials/mcp/` at mode 0700. Mirrors JS
       # `JsonFileStore.write`.
       def self.save_tokens(server_name : String, server_url : String,
                            home_dir : String, tokens : OAuthTokens) : Nil
