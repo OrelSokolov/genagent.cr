@@ -1,0 +1,18 @@
+name: genagent
+version: 0.1.0
+
+authors:
+  - Oleg Orlov <orelcokolov@gmail.com>
+
+crystal: 1.21.0
+
+license: GPL-2.0-or-later
+
+description: |
+  Headless agent core shared by H2Code (TUI/CLI) and machine agents:
+  agent loop, LLM providers, tools, session store, permissions, MCP,
+  config, sandbox, shell/process ports. No UI — hosts render events.
+
+dependencies:
+  i18n:
+    github: crystal-i18n/i18n

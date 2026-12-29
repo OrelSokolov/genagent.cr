@@ -1,0 +1,7 @@
+/doc/
+/.crystal/
+/.spec_memory/
+/lib/
+/bin/
+/tmp/
+*.dwarf
