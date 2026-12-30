@@ -1,0 +1,36 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      # Consumers pin this shard by git tag, so a tag that disagrees with the
+      # shard.yml version would publish an inconsistent release.
+      - name: Verify tag matches shard.yml version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          grep -qx "version: $version" shard.yml || {
+            echo "::error::tag $GITHUB_REF_NAME does not match shard.yml (expected line 'version: $version')"
+            exit 1
+          }
+
+      - name: Create GitHub release
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

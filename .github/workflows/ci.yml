@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  spec:
+    name: spec (${{ matrix.os }}, Crystal ${{ matrix.crystal }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, crystal: latest }
+          - { os: ubuntu-latest, crystal: 1.21.0 } # minimum declared in shard.yml
+          - { os: macos-latest, crystal: latest }
+          - { os: windows-latest, crystal: latest }
+    steps:
+      # Must run before checkout: the Windows image defaults to autocrlf=true,
+      # which would rewrite every source file to CRLF in the working copy.
+      - name: Disable CRLF line ending substitution
+        if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v7
+
+      # The MSVC build of Crystal links with cl.exe/link.exe, which are only on
+      # PATH inside a Visual Studio Developer Command Prompt.
+      - name: Enable MSVC Developer Command Prompt
+        if: runner.os == 'Windows'
+        uses: TheMrMilchmann/setup-msvc-dev@v4.1.1
+        with:
+          arch: x64
+
+      - uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: ${{ matrix.crystal }}
+
+      - run: shards install
+
+      # Specs write to "/tmp/..." which on Windows resolves to "<current drive>:\tmp"
+      # and does not exist on a fresh runner.
+      - name: Create /tmp directory used by specs
+        if: runner.os == 'Windows'
+        run: New-Item -ItemType Directory -Force /tmp | Out-Null
+
+      - run: crystal spec
+
+  locales:
+    name: Locale integrity
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: crystal-lang/install-crystal@v1
+
+      - run: crystal run scripts/i18n_check.cr

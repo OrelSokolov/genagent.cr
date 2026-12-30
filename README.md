@@ -1,5 +1,7 @@
 # genagent
 
+[![CI](https://github.com/OrelSokolov/genagent.cr/actions/workflows/ci.yml/badge.svg)](https://github.com/OrelSokolov/genagent.cr/actions/workflows/ci.yml)
+
 Общее ядро агентов на Crystal: agent loop, LLM-провайдеры, инструменты,
 session store, permissions, MCP, config, sandbox, shell/process ports.
 Без UI — хост-приложения (H2Code TUI/CLI, headless-демоны) подписываются
