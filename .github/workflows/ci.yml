@@ -26,7 +26,11 @@ jobs:
           - { os: ubuntu-latest, crystal: latest }
           - { os: ubuntu-latest, crystal: 1.21.0 } # minimum declared in shard.yml
           - { os: macos-latest, crystal: latest }
-          - { os: windows-latest, crystal: latest }
+          # windows-latest is out until the spec suite is Windows-ported:
+          # the NotifyIpInterfaceChange startup crash is fixed, but ~76
+          # specs carry unix-only fixtures/expectations (path semantics,
+          # symlinks, /home/... paths, printf output). The Windows-only
+          # steps below stay in place for when the port lands.
     steps:
       # Must run before checkout: the Windows image defaults to autocrlf=true,
       # which would rewrite every source file to CRLF in the working copy.
