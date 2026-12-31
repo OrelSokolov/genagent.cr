@@ -48,6 +48,20 @@ jobs:
         with:
           crystal: ${{ matrix.crystal }}
 
+      # The Grep and Glob tools shell out to ripgrep, which is not
+      # preinstalled on any GitHub-hosted image.
+      - name: "Linux: install ripgrep"
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ripgrep
+
+      - name: "macOS: install ripgrep"
+        if: runner.os == 'macOS'
+        run: brew install ripgrep
+
+      - name: "Windows: install ripgrep"
+        if: runner.os == 'Windows'
+        run: choco install ripgrep -y --no-progress
+
       - run: shards install
 
       # Specs write to "/tmp/..." which on Windows resolves to "<current drive>:\tmp"

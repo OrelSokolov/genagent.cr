@@ -67,8 +67,11 @@ require "socket"
   private lib LibIpHelperApi
     # DWORD NotifyIpInterfaceChange(ADDRESS_FAMILY, PIPINTERFACE_CHANGE_CALLBACK,
     #                                PVOID, BOOLEAN, HANDLE *)
+    # PIPINTERFACE_CHANGE_CALLBACK: (PVOID CallerContext,
+    #                                 PMIB_IPINTERFACE_ROW Row,
+    #                                 MIB_NOTIFICATION_TYPE NotificationType)
     fun NotifyIpInterfaceChange(family : UInt16,
-                                callback : (UInt32, Void*, Void* ->),
+                                callback : (Void*, Void*, Int32 ->),
                                 notification_context : Void*,
                                 initial_notification : Bool,
                                 notification_handle : Void**) : UInt32
@@ -90,6 +93,15 @@ module GenAgent
         # access, and unlike kernel32's `InterlockedExchange` (an MSVC
         # intrinsic with no import-lib symbol) nothing extra to link.
         @@net_event = Atomic(Int32).new(0)
+
+        # Registration handle NotifyIpInterfaceChange writes through its
+        # NotificationHandle out-param. That parameter is MANDATORY: the
+        # API stores the handle through the pointer unconditionally, so a
+        # NULL crashes inside IPHLPAPI (0xC0000005 at address 0). The OS
+        # auto-deregisters when the process exits, so nothing reads the
+        # value today — it is kept for a future CancelMibChangeNotify2
+        # teardown.
+        @@ip_interface_notify_handle : Void* = Pointer(Void).null
       {% end %}
 
       # 2.5s poll tick while parked: bounds the latency of Esc / editor
@@ -331,13 +343,18 @@ module GenAgent
 
       {% if flag?(:windows) %}
         private def start_windows : Bool
-          callback = ->(_interface_index : UInt32, _row : Void*, _context : Void*) do
+          # Callback signature per netioapi.h: (PVOID CallerContext,
+          # PMIB_IPINTERFACE_ROW Row, MIB_NOTIFICATION_TYPE NotificationType).
+          callback = ->(_caller_context : Void*, _row : Void*, _notification_type : Int32) do
             # Foreign thread: one atomic swap, no Crystal runtime access.
             @@net_event.swap(1)
             nil
           end
-          # 0 = AF_UNSPEC (all address families); NO_ERROR == 0.
-          LibIpHelperApi.NotifyIpInterfaceChange(0u16, callback, nil, false, nil) == 0
+          # 0 = AF_UNSPEC (all address families); NO_ERROR == 0. The
+          # NotificationHandle pointer is mandatory (see the class var
+          # above) — pass a real address, never nil.
+          LibIpHelperApi.NotifyIpInterfaceChange(0u16, callback, nil, false,
+            pointerof(@@ip_interface_notify_handle)) == 0
         end
 
         private def consume_flag_event? : Bool
