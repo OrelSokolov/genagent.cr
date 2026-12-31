@@ -57,6 +57,13 @@ module GenAgent
       # fallback на foreground.
       @@tasks : AgentTaskService?
 
+      # Per-instance service (multi-session headless hosts, e.g. the
+      # bootstraper machine daemon): wins over the class-level @@service —
+      # each session registers its own channel-backed instance on its own
+      # tool instance so concurrent sessions route answers to their own
+      # fibers.
+      property session_service : QuestionService?
+
       def self.service=(s : QuestionService?) : Nil
         @@service = s
       end
@@ -160,7 +167,10 @@ module GenAgent
 
         background = optional_bool(input, "background")
 
-        service = @@service
+        # Per-instance service wins over the class-level one: headless
+        # hosts with several concurrent sessions route answers to their
+        # own fibers this way.
+        service = @session_service || @@service
         return ToolResult.error(QUESTION_UNSUPPORTED_FAILURE_MESSAGE) if service.nil?
 
         if background

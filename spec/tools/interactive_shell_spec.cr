@@ -123,10 +123,15 @@ describe "InteractiveShell python3 integration" do
       session_id = result.content[/session_id: (\S+)/, 1]
       session = GenAgent::Tools::InteractiveShell.service.not_nil!.get(session_id).not_nil!
 
-      # Wait for the banner so the REPL is really accepting input. Generous
-      # 30s budget: on a stalled/loaded CI runner the banner can take well
-      # over the usual ~100ms; everything downstream hangs off this wait.
-      banner = read_until(session, ">>>", 30)
+      # Wait for the banner so the REPL is really accepting input. `start`
+      # itself drains up to 300ms of output into its result (`do_start`), so
+      # on a fast host the banner and the first prompt land there and the
+      # session buffer is already empty — Python only prints the next prompt
+      # after it gets a line of input. Only a slow/stalled startup (loaded CI
+      # runner, well over the usual ~100ms) still leaves it for the session
+      # read; that case keeps the generous 30s budget.
+      banner = result.content
+      banner += read_until(session, ">>>", 30) unless banner.includes?(">>>")
       unless banner.includes?(">>>")
         py_probe = probe("python3", ["-c", "import sys; print('probe-ok', sys.version.split()[0])"])
         env_probe = probe("/bin/bash", ["-c", "command -v python3; python3 --version 2>&1; echo PATH=$PATH"])
