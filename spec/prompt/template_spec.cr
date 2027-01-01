@@ -23,6 +23,17 @@ describe GenAgent::Prompt::Template do
     end
   end
 
+  it "leaves {{...}} text coming from variable values untouched" do
+    # Variable values carry arbitrary user data (AGENTS.md content, directory
+    # listings). A project documenting its own {{placeholder}} templates in
+    # AGENTS.md must not crash the prompt render.
+    result = GenAgent::Prompt::Template.render(
+      "Hello {{name}}!",
+      {"name" => "value with {{body}} inside"},
+    )
+    result.should eq("Hello value with {{body}} inside!")
+  end
+
   it "processes {% if VAR %} blocks when VAR is non-empty" do
     result = GenAgent::Prompt::Template.render(
       "{% if SHOW %}visible{% endif %}",
@@ -94,6 +105,17 @@ describe GenAgent::Prompt::SystemPrompt do
     prompt = GenAgent::Prompt::SystemPrompt.build(Dir.current)
 
     prompt.should_not contain("## Additional Directories")
+  end
+
+  it ".build does not fail when AGENTS.md documents its own {{...}} templates" do
+    # Regression: a project whose AGENTS.md contains template placeholder
+    # syntax (e.g. a scaffolding tool's docs) used to crash startup with
+    # "Undefined template variables: body" — user content is not a template.
+    with_tmpdir do |dir|
+      File.write(File.join(dir, "AGENTS.md"), "Templates: write {{body}} into {{name}}.")
+      prompt = GenAgent::Prompt::SystemPrompt.build(dir)
+      prompt.should contain("Templates: write {{body}} into {{name}}.")
+    end
   end
 
   it ".build includes Additional Directories listing when dirs are provided" do

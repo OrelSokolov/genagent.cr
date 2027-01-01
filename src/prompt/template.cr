@@ -4,14 +4,18 @@ module GenAgent
       def self.render(template : String, vars : Hash(String, String)) : String
         result = process_conditionals(template, vars)
 
+        # Validate the template's own placeholders BEFORE substitution.
+        # Variable values are arbitrary user data (AGENTS.md content,
+        # directory listings) and may legitimately contain `{{...}}` text
+        # that is not a template variable — checking the rendered output
+        # would reject it and crash the session at startup.
+        missing = result.scan(/\{\{([^}]+)\}\}/).map(&.[1].strip).uniq!
+        missing.reject! { |name| vars.has_key?(name) }
+        raise "Undefined template variables: #{missing.join(", ")}" unless missing.empty?
+
         vars.each do |key, value|
           result = result.gsub("{{#{key}}}", value)
           result = result.gsub("{{ #{key} }}", value)
-        end
-
-        if result =~ /\{\{[^}]+\}\}/
-          missing = result.scan(/\{\{([^}]+)\}\}/).map(&.[1].strip).uniq!
-          raise "Undefined template variables: #{missing.join(", ")}"
         end
 
         result
