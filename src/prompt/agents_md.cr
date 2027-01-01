@@ -1,8 +1,14 @@
 require "../home"
+require "../llm/token_counter"
 
 module GenAgent
   module Prompt
     class AgentsMd
+      # The merged AGENTS.md is injected into every session's system prompt,
+      # so an oversized file eats the same context chunk on every request.
+      # Estimated tokens (4 chars/token); ~50k is a quarter of a 200k window.
+      TOKEN_LIMIT = 50_000
+
       def self.discover(cwd : String) : String
         home = HomePort.home
         agent_home = Home.path
@@ -52,11 +58,21 @@ module GenAgent
 
         result = sections.join("\n\n")
 
-        if result.bytesize > 32_768
-          STDERR.puts "Warning: AGENTS.md content is large (#{result.bytesize} bytes)"
+        if warning = size_warning(result)
+          STDERR.puts warning
         end
 
         result
+      end
+
+      # Red startup error when the merged AGENTS.md blows past the token
+      # budget: the content is merged into every session's system prompt, so
+      # this cost recurs on every request until the file is compressed.
+      def self.size_warning(content : String) : String?
+        tokens = LLM::TokenCounter.estimate(content)
+        return nil if tokens <= TOKEN_LIMIT
+        "\e[31mError: AGENTS.md exceeds 50k tokens (~#{tokens}) — compress it; " \
+        "the merged content is injected into every session's system prompt.\e[0m"
       end
 
       private def self.find_git_root(cwd : String) : String?
